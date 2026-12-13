@@ -1,0 +1,375 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moment — Home-Screen Widgets (Small &amp; Medium)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#FF6B6B',
+        'brand-peach': '#FFB38A',
+        'light-background': '#FAF8F6',
+        'light-on-background': '#111114',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#F2EFEA',
+        'light-on-surface': '#111114',
+        'light-on-surface-muted': '#6E6E73',
+        'light-primary': '#D63B41',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#B79CFF',
+        'light-on-accent': '#111114',
+        'light-success': '#34C759',
+        'light-on-success': '#111114',
+        'light-error': '#FF3B30',
+        'light-on-error': '#111114',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C22',
+        'dark-surface-container': '#26262E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-muted': '#A1A1A6',
+        'dark-primary': '#FF6B6B',
+        'dark-on-primary': '#111114',
+        'dark-accent': '#C7B3FF',
+        'dark-on-accent': '#111114',
+        'dark-success': '#30D158',
+        'dark-on-success': '#111114',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#111114',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'photo': '20px',
+        'card': '24px',
+        'pill': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'page-margin-wide': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'footnote': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Nunito"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-brand': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'large-title': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'large-title-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-2': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'footnote': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-photo': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '150ms',
+        'photo-arrive': '320ms',
+        'sheet-enter': '380ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'photo-arrive': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'photo-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .widget-tinted-img { filter: grayscale(100%) sepia(25%) hue-rotate(310deg) saturate(140%) contrast(1.05); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body p-xl">
+
+  <div class="max-w-[1040px] mx-auto flex flex-col gap-2xl">
+    <!-- Header -->
+    <header class="flex flex-wrap items-end justify-between gap-md">
+      <div>
+        <h1 data-design-text-token="title-2" class="font-title text-title-2 text-light-on-background">iOS 18 Home-Screen Widgets</h1>
+        <p data-design-text-token="footnote" class="font-footnote text-footnote text-light-on-surface-muted mt-xs">
+          Small (158×158) and Medium (338×158) widgets in all four states across Light, Dark, and Tinted modes. Taps and buttons only.
+        </p>
+      </div>
+    </header>
+
+    <!-- 3-Column Matrix: Light, Dark, Tinted -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+
+      <!-- ==================== LIGHT MODE ==================== -->
+      <section class="rounded-card bg-light-surface-container p-xl flex flex-col gap-xl">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline" class="font-headline text-headline text-light-on-background">Light Mode</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-md py-xs rounded-pill bg-light-surface text-light-on-surface">iOS 18</span>
+        </div>
+
+        <!-- 1. New photo arrived -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-light-on-surface-muted">1. New photo arrived</span>
+          <!-- Small -->
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Iced coffees" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between gap-xs bg-gradient-to-t from-dark-background/70 to-transparent">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-light-surface/80 backdrop-blur-md text-light-on-surface">Riya · 2m</span>
+              <span class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center shadow-sm" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+          <!-- Medium -->
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm grid grid-cols-2 gap-[2px] bg-light-surface">
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Riya photo" class="w-full h-full object-cover">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm absolute top-sm right-sm px-sm py-xs rounded-pill bg-light-accent text-light-on-accent shadow-sm">+3</span>
+              <span class="w-6 h-6 rounded-full bg-light-surface/80 backdrop-blur-md text-light-on-surface flex items-center justify-center absolute left-sm top-1/2 -translate-y-1/2" aria-label="Previous photo">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_left</span>
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/85 to-transparent">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-light-surface truncate">iced matcha</p>
+              </div>
+            </div>
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My reply photo" class="w-full h-full object-cover">
+              <span class="w-6 h-6 rounded-full bg-light-surface/80 backdrop-blur-md text-light-on-surface flex items-center justify-center absolute right-sm top-1/2 -translate-y-1/2" aria-label="Next photo">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/85 to-transparent text-right">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-light-surface truncate">meanwhile here</p>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center shadow-md absolute bottom-sm left-1/2 -translate-x-1/2 ring-2 ring-light-surface" aria-label="Open camera">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. My own photo just sent -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-light-on-surface-muted">2. My own photo just sent</span>
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My sent photo" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-light-surface/85 backdrop-blur-md text-light-on-surface">sent ✓</span>
+              <span class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center shadow-sm" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Privacy mode -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-light-on-surface-muted">3. Privacy mode</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWsDmpTbhzPK2Ee0FUrYasMnyzEJFkFS4KiLrFg1kWYAITa9hlR-tUQjTSOT0Q-gHNjTmgAUQbIL_W7YI7uhPhrYieDmim9wCrJvWEd945be99VW8-GSmGSOhDFnmB-6fBlMWxqmSKZ2zQR-zKvB0lrYaWdJFYA4Teh4TQkD36lM9J8BbNFnLXV6AE_FWRTDusDIFpKTgE9ay6MgzUUJpOmlmoLRjLcGtrUFOeZyfaxG7jc0i6EFFTiwKJWw" alt class="w-full h-full object-cover scale-110 blur-xl">
+            <div class="absolute inset-0 bg-light-surface/65 backdrop-blur-2xl flex flex-col items-center justify-center p-lg text-center gap-xs">
+              <span class="material-symbols-outlined text-[22px] text-light-on-surface" aria-hidden="true">lock</span>
+              <p data-design-text-token="footnote" class="font-headline text-footnote font-semibold text-light-on-surface">new moment ♥ tap to reveal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Empty -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-light-on-surface-muted">4. Empty</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden bg-gradient-to-br from-light-surface via-light-background to-brand-peach/35 p-lg flex flex-col items-center justify-center text-center gap-sm shadow-sm">
+            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">photo_camera</span>
+            </span>
+            <p data-design-text-token="footnote" class="font-footnote text-footnote font-medium text-light-on-surface">no moments yet, send the first one</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== DARK MODE ==================== -->
+      <section class="rounded-card bg-dark-background p-xl flex flex-col gap-xl text-dark-on-background">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline" class="font-headline text-headline text-dark-on-background">Dark Mode</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-md py-xs rounded-pill bg-dark-surface text-dark-on-surface">iOS 18</span>
+        </div>
+
+        <!-- 1. New photo arrived -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">1. New photo arrived</span>
+          <!-- Small -->
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Iced coffees" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between gap-xs bg-gradient-to-t from-dark-background/80 to-transparent">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-dark-surface/80 backdrop-blur-md text-dark-on-surface">Riya · 2m</span>
+              <span class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-dark-on-primary flex items-center justify-center shadow-sm" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+          <!-- Medium -->
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm grid grid-cols-2 gap-[2px] bg-dark-surface">
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Riya photo" class="w-full h-full object-cover">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm absolute top-sm right-sm px-sm py-xs rounded-pill bg-dark-accent text-dark-on-accent shadow-sm">+3</span>
+              <span class="w-6 h-6 rounded-full bg-dark-surface/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center absolute left-sm top-1/2 -translate-y-1/2" aria-label="Previous photo">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_left</span>
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/90 to-transparent">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-dark-on-surface truncate">iced matcha</p>
+              </div>
+            </div>
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My reply photo" class="w-full h-full object-cover">
+              <span class="w-6 h-6 rounded-full bg-dark-surface/80 backdrop-blur-md text-dark-on-surface flex items-center justify-center absolute right-sm top-1/2 -translate-y-1/2" aria-label="Next photo">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">chevron_right</span>
+              </span>
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/90 to-transparent text-right">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-dark-on-surface truncate">meanwhile here</p>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-dark-on-primary flex items-center justify-center shadow-md absolute bottom-sm left-1/2 -translate-x-1/2 ring-2 ring-dark-surface" aria-label="Open camera">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. My own photo just sent -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">2. My own photo just sent</span>
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My sent photo" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-dark-surface/85 backdrop-blur-md text-dark-on-surface">sent ✓</span>
+              <span class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-dark-on-primary flex items-center justify-center shadow-sm" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Privacy mode -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">3. Privacy mode</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWsDmpTbhzPK2Ee0FUrYasMnyzEJFkFS4KiLrFg1kWYAITa9hlR-tUQjTSOT0Q-gHNjTmgAUQbIL_W7YI7uhPhrYieDmim9wCrJvWEd945be99VW8-GSmGSOhDFnmB-6fBlMWxqmSKZ2zQR-zKvB0lrYaWdJFYA4Teh4TQkD36lM9J8BbNFnLXV6AE_FWRTDusDIFpKTgE9ay6MgzUUJpOmlmoLRjLcGtrUFOeZyfaxG7jc0i6EFFTiwKJWw" alt class="w-full h-full object-cover scale-110 blur-xl">
+            <div class="absolute inset-0 bg-dark-surface/75 backdrop-blur-2xl flex flex-col items-center justify-center p-lg text-center gap-xs">
+              <span class="material-symbols-outlined text-[22px] text-dark-on-surface" aria-hidden="true">lock</span>
+              <p data-design-text-token="footnote" class="font-headline text-footnote font-semibold text-dark-on-surface">new moment ♥ tap to reveal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Empty -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">4. Empty</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden bg-gradient-to-br from-dark-surface via-dark-surface-container to-brand-coral/25 p-lg flex flex-col items-center justify-center text-center gap-sm shadow-sm">
+            <span class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-dark-on-primary flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">photo_camera</span>
+            </span>
+            <p data-design-text-token="footnote" class="font-footnote text-footnote font-medium text-dark-on-surface">no moments yet, send the first one</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TINTED MODE ==================== -->
+      <section class="rounded-card bg-dark-surface p-xl flex flex-col gap-xl text-dark-on-background">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline" class="font-headline text-headline text-dark-on-background">Tinted Mode</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm px-md py-xs rounded-pill bg-dark-surface-container text-brand-peach">iOS 18</span>
+        </div>
+
+        <!-- 1. New photo arrived -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">1. New photo arrived</span>
+          <!-- Small -->
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Iced coffees" class="w-full h-full object-cover widget-tinted-img">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between gap-xs bg-gradient-to-t from-dark-background/85 to-transparent">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-dark-background/70 backdrop-blur-md text-brand-peach">Riya · 2m</span>
+              <span class="w-8 h-8 rounded-full bg-dark-background/75 text-brand-peach flex items-center justify-center" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+          <!-- Medium -->
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm grid grid-cols-2 gap-[2px] bg-dark-background">
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Riya photo" class="w-full h-full object-cover widget-tinted-img">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm absolute top-sm right-sm px-sm py-xs rounded-pill bg-dark-background/80 text-brand-peach">+3</span>
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/90 to-transparent">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-brand-peach truncate">iced matcha</p>
+              </div>
+            </div>
+            <div class="relative h-full overflow-hidden">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My reply photo" class="w-full h-full object-cover widget-tinted-img">
+              <div class="absolute inset-x-0 bottom-0 p-sm bg-gradient-to-t from-dark-background/90 to-transparent text-right">
+                <p data-design-text-token="label-sm" class="font-caption text-label-sm text-brand-peach truncate">meanwhile here</p>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-dark-background/85 text-brand-peach flex items-center justify-center shadow-md absolute bottom-sm left-1/2 -translate-x-1/2 ring-2 ring-brand-peach/40" aria-label="Open camera">
+              <span class="material-symbols-outlined text-[18px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. My own photo just sent -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">2. My own photo just sent</span>
+          <div class="w-[158px] h-[158px] rounded-card overflow-hidden relative shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="My sent photo" class="w-full h-full object-cover widget-tinted-img">
+            <div class="absolute inset-x-0 bottom-0 p-sm flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm px-sm py-xs rounded-pill bg-dark-background/80 text-brand-peach">sent ✓</span>
+              <span class="w-8 h-8 rounded-full bg-dark-background/80 text-brand-peach flex items-center justify-center" aria-label="Open camera">
+                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Privacy mode -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">3. Privacy mode</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden relative shadow-sm bg-dark-background/80 flex flex-col items-center justify-center p-lg text-center gap-xs">
+            <span class="material-symbols-outlined text-[22px] text-brand-peach" aria-hidden="true">lock</span>
+            <p data-design-text-token="footnote" class="font-headline text-footnote font-semibold text-brand-peach">new moment ♥ tap to reveal</p>
+          </div>
+        </div>
+
+        <!-- 4. Empty -->
+        <div class="flex flex-col gap-md">
+          <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold text-dark-on-surface-muted">4. Empty</span>
+          <div class="w-[338px] max-w-full h-[158px] rounded-card overflow-hidden bg-dark-background/70 p-lg flex flex-col items-center justify-center text-center gap-sm shadow-sm">
+            <span class="w-10 h-10 rounded-full bg-dark-surface-container text-brand-peach flex items-center justify-center" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">photo_camera</span>
+            </span>
+            <p data-design-text-token="footnote" class="font-footnote text-footnote font-medium text-brand-peach">no moments yet, send the first one</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+
+</body></html>

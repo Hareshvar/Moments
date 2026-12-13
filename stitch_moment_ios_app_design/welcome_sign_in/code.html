@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — Moment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#FF6B6B',
+        'brand-peach': '#FFB38A',
+        'light-background': '#FAF8F6',
+        'light-on-background': '#111114',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#F2EFEA',
+        'light-on-surface': '#111114',
+        'light-on-surface-muted': '#6E6E73',
+        'light-primary': '#D63B41',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#B79CFF',
+        'light-on-accent': '#111114',
+        'light-success': '#34C759',
+        'light-on-success': '#111114',
+        'light-error': '#FF3B30',
+        'light-on-error': '#111114',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C22',
+        'dark-surface-container': '#26262E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-muted': '#A1A1A6',
+        'dark-primary': '#FF6B6B',
+        'dark-on-primary': '#111114',
+        'dark-accent': '#C7B3FF',
+        'dark-on-accent': '#111114',
+        'dark-success': '#30D158',
+        'dark-on-success': '#111114',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#111114',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'photo': '20px',
+        'card': '24px',
+        'pill': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'page-margin-wide': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'footnote': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Nunito"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-brand': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'large-title': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'large-title-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-2': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'footnote': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-photo': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '150ms',
+        'photo-arrive': '320ms',
+        'sheet-enter': '380ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'photo-arrive': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'photo-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-light-accent/30">
+
+  <div class="relative min-h-[884px] w-full max-w-[440px] mx-auto overflow-hidden flex flex-col justify-between bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Soft ambient blurred collage background -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      <div class="absolute -top-12 -left-10 w-64 h-80 rounded-card overflow-hidden opacity-45 dark:opacity-35 rotate-[-8deg] blur-[2px]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdd6dBcFz9LbPRsmFIB3C4oWDr5b3DxoD5PxnLe1dtbD3esm90Hp5HHwcNNEjjLMfVSU7GYB0kGUcuufhdSxAbjJIwRS1kdM4lWE98QxpAiFAL71sQgvIlTPNVitCCu9ePd5wa6CHQqoi9gNXJlHRC9VSbKblbrY_kmSoZlK62nVIbZb1vR0tH5s8hkcXJvf1_Vt3RFxLjDiL8wObUiIt16JhuUW0_h1tXLXpzVW-DmLe0cizzs3kl5Pl3" alt class="w-full h-full object-cover">
+      </div>
+      <div class="absolute top-28 -right-10 w-60 h-72 rounded-card overflow-hidden opacity-45 dark:opacity-35 rotate-[10deg] blur-[2px]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5RduqoPz4XCnCtETu7uUx1ITKzqMInlcf8SldMSsJ8dA25IQorwQ5S_XDcIykVm4BZ66dZh6EINJD0VKtIGPiuMSDTA8djPneksULPMW7yKcpEUZjeQs3QccjVtZtV5hrldDpwEwuWQ_7r42DKNiXo5-RFZOLuEKVr0yPwT6O9RwMeWnqrskjIblyBSpclHBl5V8mQRF7DHqr7xiI6Z0LIwVATUsOoBT9IB-RIxvWVJchqrVQYVPw2NZe" alt class="w-full h-full object-cover">
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-b from-light-background/50 via-light-background/75 to-light-background dark:from-dark-background/55 dark:via-dark-background/80 dark:to-dark-background"></div>
+    </div>
+
+    <!-- iOS Status Bar + Theme Toggle -->
+    <header class="relative z-10 px-page-margin pt-md pb-sm flex items-center justify-between">
+      <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold tabular-nums text-light-on-background dark:text-dark-on-background">9:41</span>
+      <div class="flex items-center gap-sm">
+        <button type="button" id="theme-toggle" aria-label="Toggle light and dark mode" class="min-h-[44px] px-md rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center gap-xs shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+          <span class="material-symbols-outlined text-[18px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm" id="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Step 1: Welcome Hero -->
+    <main id="step-welcome" class="relative z-10 flex-1 flex flex-col justify-between px-page-margin pb-2xl pt-xl">
+      <!-- Candid Polaroid-style preview stack -->
+      <div class="flex-1 flex items-center justify-center py-lg">
+        <div class="relative w-64 h-72">
+          <div class="absolute left-0 top-4 w-44 h-56 rounded-photo overflow-hidden shadow-md rotate-[-6deg] ring-4 ring-light-surface/80 dark:ring-dark-surface/80">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5RduqoPz4XCnCtETu7uUx1ITKzqMInlcf8SldMSsJ8dA25IQorwQ5S_XDcIykVm4BZ66dZh6EINJD0VKtIGPiuMSDTA8djPneksULPMW7yKcpEUZjeQs3QccjVtZtV5hrldDpwEwuWQ_7r42DKNiXo5-RFZOLuEKVr0yPwT6O9RwMeWnqrskjIblyBSpclHBl5V8mQRF7DHqr7xiI6Z0LIwVATUsOoBT9IB-RIxvWVJchqrVQYVPw2NZe" alt="Iced matcha and pastry in morning sun" class="w-full h-full object-cover">
+          </div>
+          <div class="absolute right-0 bottom-2 w-44 h-56 rounded-photo overflow-hidden shadow-lg rotate-[5deg] ring-4 ring-light-surface/80 dark:ring-dark-surface/80">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdd6dBcFz9LbPRsmFIB3C4oWDr5b3DxoD5PxnLe1dtbD3esm90Hp5HHwcNNEjjLMfVSU7GYB0kGUcuufhdSxAbjJIwRS1kdM4lWE98QxpAiFAL71sQgvIlTPNVitCCu9ePd5wa6CHQqoi9gNXJlHRC9VSbKblbrY_kmSoZlK62nVIbZb1vR0tH5s8hkcXJvf1_Vt3RFxLjDiL8wObUiIt16JhuUW0_h1tXLXpzVW-DmLe0cizzs3kl5Pl3" alt="Two friends laughing at golden hour" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-md bg-gradient-to-t from-dark-background/90 via-dark-background/55 to-transparent">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-surface">Riya · 2m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Brand & Primary CTA -->
+      <div class="flex flex-col items-center text-center gap-lg">
+        <div class="flex flex-col items-center gap-sm">
+          <div class="w-12 h-12 rounded-card bg-gradient-to-br from-brand-coral to-brand-peach flex items-center justify-center shadow-sm mb-xs">
+            <span class="material-symbols-outlined text-[26px] text-light-on-accent" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+          </div>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-brand" class="font-display text-display-brand text-light-on-background dark:text-dark-on-background">Moment</h1>
+          <p data-design-text-token="body" class="font-body text-body text-light-on-surface-muted dark:text-dark-on-surface-muted max-w-[280px] text-pretty">share the moment you&#39;re in, with the people you love</p>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="btn-get-started" class="w-full min-h-[52px] px-xl py-md rounded-pill bg-gradient-to-r from-brand-coral to-brand-peach text-light-on-accent font-headline text-headline shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span data-design-text-token="headline">Get started</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Step 2: Email Sign-In -->
+    <main id="step-email" hidden class="relative z-10 flex-1 flex flex-col justify-between px-page-margin pb-2xl pt-lg">
+      <div class="flex flex-col gap-xl">
+        <button type="button" id="btn-back-welcome" aria-label="Back to welcome" class="w-11 h-11 rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center justify-center self-start">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back_ios_new</span>
+        </button>
+
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="large-title-mobile" class="font-title text-large-title-mobile sm:text-large-title text-light-on-background dark:text-dark-on-background">Sign in</h1>
+          <p data-design-text-token="body" class="font-body text-body text-light-on-surface-muted dark:text-dark-on-surface-muted">we&#39;ll send a 6-digit code to your inbox</p>
+        </div>
+
+        <!-- COMPONENT: input-field-icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="relative flex items-center">
+          <span class="sr-only">Email address</span>
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-lg pointer-events-none" aria-hidden="true">mail</span>
+          <input type="email" id="email-input" value="aarav@studio.co" placeholder="you@example.com" inputmode="email" class="w-full min-h-[52px] pl-2xl pr-lg py-md rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 text-body font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted focus:ring-2 focus:ring-light-primary">
+        </label>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="btn-send-code" class="w-full min-h-[52px] px-xl py-md rounded-pill bg-gradient-to-r from-brand-coral to-brand-peach text-light-on-accent font-headline text-headline shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <span data-design-text-token="headline">Send code</span>
+      </button>
+    </main>
+
+    <!-- Step 3: 6-Digit Code -->
+    <main id="step-code" hidden class="relative z-10 flex-1 flex flex-col justify-between px-page-margin pb-2xl pt-lg">
+      <div class="flex flex-col gap-xl">
+        <button type="button" id="btn-back-email" aria-label="Back to email" class="w-11 h-11 rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center justify-center self-start">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back_ios_new</span>
+        </button>
+
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="large-title-mobile" class="font-title text-large-title-mobile sm:text-large-title text-light-on-background dark:text-dark-on-background">Check your email</h1>
+          <p data-design-text-token="body" class="font-body text-body text-light-on-surface-muted dark:text-dark-on-surface-muted">enter the 6-digit code sent to aarav@studio.co</p>
+        </div>
+
+        <div class="grid grid-cols-6 gap-sm" role="group" aria-label="6-digit verification code">
+          <input type="text" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+          <input type="text" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+          <input type="text" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+          <input type="text" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+          <input type="text" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+          <input type="text" inputmode="numeric" maxlength="1" value="6" aria-label="Digit 6" class="h-14 text-center rounded-md bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 font-title text-title-2 tabular-nums text-light-on-surface dark:text-dark-on-surface focus:ring-2 focus:ring-light-primary">
+        </div>
+      </div>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[52px] px-xl py-md rounded-pill bg-gradient-to-r from-brand-coral to-brand-peach text-light-on-accent font-headline text-headline shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <span data-design-text-token="headline">Verify &amp; continue</span>
+      </button>
+    </main>
+
+    <!-- iOS Home Indicator -->
+    <div class="relative z-10 pb-sm flex justify-center" aria-hidden="true">
+      <div class="w-32 h-1 rounded-full bg-light-on-background/20 dark:bg-dark-on-background/25"></div>
+    </div>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    const label = document.getElementById('theme-label');
+
+    toggle.addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      label.textContent = isDark ? 'Light' : 'Dark';
+    });
+
+    const stepWelcome = document.getElementById('step-welcome');
+    const stepEmail = document.getElementById('step-email');
+    const stepCode = document.getElementById('step-code');
+
+    document.getElementById('btn-get-started').addEventListener('click', () => {
+      stepWelcome.hidden = true;
+      stepEmail.hidden = false;
+    });
+    document.getElementById('btn-back-welcome').addEventListener('click', () => {
+      stepEmail.hidden = true;
+      stepWelcome.hidden = false;
+    });
+    document.getElementById('btn-send-code').addEventListener('click', () => {
+      stepEmail.hidden = true;
+      stepCode.hidden = false;
+    });
+    document.getElementById('btn-back-email').addEventListener('click', () => {
+      stepCode.hidden = true;
+      stepEmail.hidden = false;
+    });
+  </script>
+
+
+</body></html>

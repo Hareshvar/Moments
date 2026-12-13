@@ -1,0 +1,241 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat — Riya — Moment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#FF6B6B',
+        'brand-peach': '#FFB38A',
+        'light-background': '#FAF8F6',
+        'light-on-background': '#111114',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#F2EFEA',
+        'light-on-surface': '#111114',
+        'light-on-surface-muted': '#6E6E73',
+        'light-primary': '#D63B41',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#B79CFF',
+        'light-on-accent': '#111114',
+        'light-success': '#34C759',
+        'light-on-success': '#111114',
+        'light-error': '#FF3B30',
+        'light-on-error': '#111114',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C22',
+        'dark-surface-container': '#26262E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-muted': '#A1A1A6',
+        'dark-primary': '#FF6B6B',
+        'dark-on-primary': '#111114',
+        'dark-accent': '#C7B3FF',
+        'dark-on-accent': '#111114',
+        'dark-success': '#30D158',
+        'dark-on-success': '#111114',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#111114',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'photo': '20px',
+        'card': '24px',
+        'pill': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'page-margin-wide': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'footnote': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Nunito"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-brand': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'large-title': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'large-title-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-2': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'footnote': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-photo': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '150ms',
+        'photo-arrive': '320ms',
+        'sheet-enter': '380ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'photo-arrive': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'photo-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="relative min-h-[884px] w-full max-w-[440px] mx-auto flex flex-col bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS Contextual Navigation Bar -->
+    <header class="sticky top-0 z-20 bg-light-background/80 dark:bg-dark-background/80 backdrop-blur-xl px-page-margin pt-md pb-md flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <a href="../chats-list/ChatsList.html" aria-label="Back to Chats" class="w-11 h-11 rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center justify-center shadow-sm">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back_ios_new</span>
+        </a>
+        <div class="flex items-center gap-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnHaXOUXbpUJH78cwAlIRm22pESzDCO32T7Mwp-zgqPeBxiWWrcmsXnpCVTDMHKNjDTSmUUxeYcp7QNiIBGHiQbxrH61q20q0PDZmOXUXFPly4O-O3-f7Cu1xKip2Hha-xU6dipzQwkQDpI0NignlCiZKugdBOHzrgZwvb_2M3dt6uMBHcBNpBgWqholaK1y-GZRIa7HU7zS8Q9hVYvzdOn-MuL0h8bXkMvCgpvkQvoLF9yRc" alt="Riya" class="w-10 h-10 rounded-full object-cover">
+          <div>
+            <h1 data-design-text-token="headline" class="font-headline text-headline text-light-on-background dark:text-dark-on-background">Riya</h1>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">active 2m ago</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="theme-toggle" aria-label="Toggle light and dark mode" class="min-h-[36px] px-md rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center gap-xs shadow-sm">
+        <span class="material-symbols-outlined text-[16px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm" id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <!-- Photo-First Chat Stream -->
+    <main class="flex-1 px-page-margin py-md flex flex-col gap-lg">
+
+      <!-- Moment Pair: Riya's photo + Your reply side by side -->
+      <section aria-label="Moment pair" class="flex flex-col gap-xs">
+        <div class="grid grid-cols-2 gap-sm w-[92%] sm:w-[86%]">
+          <!-- Received photo -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-photo overflow-hidden relative aspect-[3/4] shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt="Iced coffees clinking in golden hour light" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-md bg-gradient-to-t from-dark-background/95 via-dark-background/80 to-transparent">
+              <p data-design-text-token="footnote" class="font-footnote text-footnote text-light-surface">iced matcha + sunshine</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-surface">14m</span>
+            </div>
+          </article>
+
+          <!-- Reply photo -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-photo overflow-hidden relative aspect-[3/4] shadow-sm">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt="Orange tabby cat sleeping in sunbeams" class="w-full h-full object-cover">
+            <div class="absolute inset-x-0 bottom-0 p-md bg-gradient-to-t from-dark-background/95 via-dark-background/80 to-transparent">
+              <p data-design-text-token="footnote" class="font-footnote text-footnote text-light-surface">meanwhile here</p>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-surface">11m</span>
+            </div>
+          </article>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted pl-xs">moment pair</span>
+      </section>
+
+      <!-- Normal text bubbles in between -->
+      <div class="flex flex-col gap-sm">
+        <div class="self-start max-w-[78%] px-lg py-md rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl shadow-sm">
+          <p data-design-text-token="body" class="font-body text-body text-light-on-surface dark:text-dark-on-surface">omg look at him</p>
+        </div>
+        <div class="self-end max-w-[78%] px-lg py-md rounded-card bg-light-surface-container dark:bg-dark-surface-container">
+          <p data-design-text-token="body" class="font-body text-body text-light-on-surface dark:text-dark-on-surface">he has not moved in 2 hours</p>
+        </div>
+      </div>
+
+      <!-- Large single moment photo card (~80-90% width) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-[90%] sm:w-[80%] self-start rounded-photo overflow-hidden relative aspect-[4/5] shadow-sm">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdd6dBcFz9LbPRsmFIB3C4oWDr5b3DxoD5PxnLe1dtbD3esm90Hp5HHwcNNEjjLMfVSU7GYB0kGUcuufhdSxAbjJIwRS1kdM4lWE98QxpAiFAL71sQgvIlTPNVitCCu9ePd5wa6CHQqoi9gNXJlHRC9VSbKblbrY_kmSoZlK62nVIbZb1vR0tH5s8hkcXJvf1_Vt3RFxLjDiL8wObUiIt16JhuUW0_h1tXLXpzVW-DmLe0cizzs3kl5Pl3" alt="Two friends laughing at golden hour" class="w-full h-full object-cover">
+        <div class="absolute inset-x-0 bottom-0 p-lg bg-gradient-to-t from-dark-background/95 via-dark-background/75 to-transparent">
+          <p data-design-text-token="caption-photo" class="font-caption text-caption-photo text-light-surface">golden hour on the roof</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-surface">5m ago</span>
+        </div>
+      </article>
+
+      <!-- Frosted Private Photo: Scratch to reveal -->
+      <button type="button" id="scratch-card" data-component-id="card-action" data-component-type="card" data-component-variant="action" aria-label="Scratch to reveal private moment from Riya" class="w-[90%] sm:w-[80%] self-start rounded-photo overflow-hidden relative aspect-[4/5] shadow-sm text-left">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWsDmpTbhzPK2Ee0FUrYasMnyzEJFkFS4KiLrFg1kWYAITa9hlR-tUQjTSOT0Q-gHNjTmgAUQbIL_W7YI7uhPhrYieDmim9wCrJvWEd945be99VW8-GSmGSOhDFnmB-6fBlMWxqmSKZ2zQR-zKvB0lrYaWdJFYA4Teh4TQkD36lM9J8BbNFnLXV6AE_FWRTDusDIFpKTgE9ay6MgzUUJpOmlmoLRjLcGtrUFOeZyfaxG7jc0i6EFFTiwKJWw" alt="Tree-lined street at warm coral sunset" class="w-full h-full object-cover">
+        <!-- Frosted privacy overlay -->
+        <div id="scratch-overlay" class="absolute inset-0 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-2xl flex flex-col items-center justify-center p-xl text-center transition-opacity duration-photo-arrive">
+          <div class="w-12 h-12 rounded-pill bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center mb-md">
+            <span class="material-symbols-outlined text-[24px] text-light-on-surface dark:text-dark-on-surface" aria-hidden="true">gesture</span>
+          </div>
+          <p data-design-text-token="headline" class="font-headline text-headline text-light-on-surface dark:text-dark-on-surface mb-xs">scratch to reveal</p>
+          <span data-design-text-token="footnote" class="font-footnote text-footnote text-light-on-surface dark:text-dark-on-surface">private moment · 2m ago</span>
+        </div>
+        <!-- Revealed caption -->
+        <div id="scratch-caption" hidden class="absolute inset-x-0 bottom-0 p-lg bg-gradient-to-t from-dark-background/95 via-dark-background/75 to-transparent">
+          <p data-design-text-token="caption-photo" class="font-caption text-caption-photo text-light-surface">walk home sky</p>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums text-light-surface">2m ago</span>
+        </div>
+      </button>
+
+    </main>
+
+    <!-- Bottom Composer Bar -->
+    <footer class="sticky bottom-0 z-20 px-page-margin pb-md pt-sm bg-gradient-to-t from-light-background via-light-background/90 to-transparent dark:from-dark-background dark:via-dark-background/90">
+      <div class="flex items-center gap-sm">
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex-1">
+          <span class="sr-only">Message</span>
+          <input type="text" placeholder="message..." class="w-full min-h-[44px] px-lg py-sm rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl border-0 text-body font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted focus:ring-2 focus:ring-light-primary shadow-sm">
+        </label>
+
+        <!-- COMPONENT: button-icon-gradient -->
+        <a href="../camera/Camera.html" data-component-id="button-icon-gradient" data-component-type="button" data-component-variant="icon" aria-label="Send a moment" class="w-11 h-11 rounded-pill bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center shadow-sm shrink-0 transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    const label = document.getElementById('theme-label');
+
+    toggle.addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      label.textContent = isDark ? 'Light' : 'Dark';
+    });
+
+    const scratchCard = document.getElementById('scratch-card');
+    const scratchOverlay = document.getElementById('scratch-overlay');
+    const scratchCaption = document.getElementById('scratch-caption');
+
+    scratchCard.addEventListener('click', () => {
+      const isHidden = scratchOverlay.classList.toggle('opacity-0');
+      scratchOverlay.classList.toggle('pointer-events-none', isHidden);
+      scratchCaption.hidden = !isHidden;
+    });
+  </script>
+
+
+</body></html>

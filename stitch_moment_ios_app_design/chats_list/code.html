@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chats — Moment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#FF6B6B',
+        'brand-peach': '#FFB38A',
+        'light-background': '#FAF8F6',
+        'light-on-background': '#111114',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#F2EFEA',
+        'light-on-surface': '#111114',
+        'light-on-surface-muted': '#6E6E73',
+        'light-primary': '#D63B41',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#B79CFF',
+        'light-on-accent': '#111114',
+        'light-success': '#34C759',
+        'light-on-success': '#111114',
+        'light-error': '#FF3B30',
+        'light-on-error': '#111114',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C22',
+        'dark-surface-container': '#26262E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-muted': '#A1A1A6',
+        'dark-primary': '#FF6B6B',
+        'dark-on-primary': '#111114',
+        'dark-accent': '#C7B3FF',
+        'dark-on-accent': '#111114',
+        'dark-success': '#30D158',
+        'dark-on-success': '#111114',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#111114',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'photo': '20px',
+        'card': '24px',
+        'pill': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'page-margin-wide': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'footnote': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Nunito"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-brand': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'large-title': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'large-title-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-2': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'footnote': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-photo': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '150ms',
+        'photo-arrive': '320ms',
+        'sheet-enter': '380ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'photo-arrive': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'photo-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+
+  <div class="relative min-h-[884px] w-full max-w-[440px] mx-auto flex flex-col bg-light-background dark:bg-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- iOS Status Bar + Navigation Header -->
+    <header class="sticky top-0 z-20 bg-light-background/80 dark:bg-dark-background/80 backdrop-blur-xl px-page-margin pt-md pb-sm">
+      <div class="flex items-center justify-between mb-md">
+        <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold tabular-nums text-light-on-background dark:text-dark-on-background">9:41</span>
+        <button type="button" id="theme-toggle" aria-label="Toggle light and dark mode" class="min-h-[36px] px-md rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center gap-xs shadow-sm">
+          <span class="material-symbols-outlined text-[16px]" id="theme-icon" aria-hidden="true">dark_mode</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm" id="theme-label">Dark</span>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h1 data-component-id="typography-large-title" data-component-type="typography" data-component-variant="display" data-design-text-token="large-title-mobile" class="font-title text-large-title-mobile sm:text-large-title text-light-on-background dark:text-dark-on-background">Chats</h1>
+
+        <!-- COMPONENT: button-icon (Create group "+") -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Create a group" class="w-11 h-11 rounded-pill bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl text-light-on-surface dark:text-dark-on-surface flex items-center justify-center shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Rows -->
+    <main class="flex-1 px-page-margin pt-sm pb-2xl flex flex-col gap-md">
+
+      <!-- Unread 1:1 Chat (Riya) -->
+      <!-- COMPONENT: card-interactive -->
+      <a href="../chat/Chat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-[76px] p-md rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl flex items-center gap-md shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <div class="w-[52px] h-[52px] rounded-full overflow-hidden shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnHaXOUXbpUJH78cwAlIRm22pESzDCO32T7Mwp-zgqPeBxiWWrcmsXnpCVTDMHKNjDTSmUUxeYcp7QNiIBGHiQbxrH61q20q0PDZmOXUXFPly4O-O3-f7Cu1xKip2Hha-xU6dipzQwkQDpI0NignlCiZKugdBOHzrgZwvb_2M3dt6uMBHcBNpBgWqholaK1y-GZRIa7HU7zS8Q9hVYvzdOn-MuL0h8bXkMvCgpvkQvoLF9yRc" alt="Riya" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="headline" class="font-headline text-headline font-bold text-light-on-surface dark:text-dark-on-surface truncate">Riya</h2>
+            <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface shrink-0">2m</span>
+          </div>
+          <div class="flex items-center gap-sm mt-xs">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf0qbSGeI_RXs1CUgXnVvaCVy76u0K7VQY0twyD9qr4OXUBJUVMsYNcKYpTH3i3yNC4gnK4Y_1sYCmtoZG10CiDryomH62x9pMtb5dx-77sY6Mv-neJOapbtdeNWQBZuivDhB_j4n6hpjGcjdT6oPBS5DV5v_ERjGhgo2DnbwsPj0hHAz8ZwPfZAQXZUjCc8brBTp2VuJlEtUFIs_EtXmmb7Ru4v4tnCjXJbFsOyP2GEWf0ivXrw" alt class="w-6 h-6 rounded-sm object-cover shrink-0">
+            <p data-design-text-token="footnote" class="font-footnote text-footnote font-medium text-light-on-surface dark:text-dark-on-surface truncate">iced matcha + sunshine</p>
+          </div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full bg-light-accent dark:bg-dark-accent shrink-0" aria-label="Unread moment"></span>
+      </a>
+
+      <!-- Unread Group Chat (Roomies) -->
+      <a href="../chat/Chat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-[76px] p-md rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl flex items-center gap-md shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <!-- Stacked group avatars -->
+        <div class="relative w-[52px] h-[52px] shrink-0" role="img" aria-label="Roomies group">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAIKgabNmGc0AuolhvNZMmbJlqAIPBMPW3J73jra-Larr-yDNxcFrNn7SSZepFhAZTezaQzlPnjju3t43tMh1sg5HIi1fvD71bS9rxYwp0vohCzSJWynTxTWXsq8kCB3S4B31sp0g3J0cAGMogTYaeSv7UklE--xaN0AJK10QNFzFuVtbIx-bkoUbnEtQcrUNEpq7sm9lx0sdFtMMIQmJz-LQLC2yQQqxmvpO75O0huNp9ctk" alt class="w-8 h-8 rounded-full object-cover ring-2 ring-light-background dark:ring-dark-background absolute top-0 left-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAdfr1tLEyVfwrpb3aJ7HpHiiYRPU_rlXlxfpksXrSCCd-dER1dvDHblYK6rkb-I_9Y0OuCUugUCwLXJnEZw7kEd63yXze2bsSqQIqEAgXpOCA3NgwseIk4RjYYrbKOpH6FqxQ-7wIlG8Q-6E3zIJV6IB6j2yHzXgU7YzoiSTFmL4yb7dc7Zk_j365wdw1kP4bYk1j4jiWB6HidbDj4qXoJEBdTrOz5zLjUjN5Vtu1P2j-r" alt class="w-8 h-8 rounded-full object-cover ring-2 ring-light-background dark:ring-dark-background absolute bottom-0 right-0">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="headline" class="font-headline text-headline font-bold text-light-on-surface dark:text-dark-on-surface truncate">Roomies</h2>
+            <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface shrink-0">18m</span>
+          </div>
+          <div class="flex items-center gap-sm mt-xs">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAWsDmpTbhzPK2Ee0FUrYasMnyzEJFkFS4KiLrFg1kWYAITa9hlR-tUQjTSOT0Q-gHNjTmgAUQbIL_W7YI7uhPhrYieDmim9wCrJvWEd945be99VW8-GSmGSOhDFnmB-6fBlMWxqmSKZ2zQR-zKvB0lrYaWdJFYA4Teh4TQkD36lM9J8BbNFnLXV6AE_FWRTDusDIFpKTgE9ay6MgzUUJpOmlmoLRjLcGtrUFOeZyfaxG7jc0i6EFFTiwKJWw" alt class="w-6 h-6 rounded-sm object-cover shrink-0">
+            <p data-design-text-token="footnote" class="font-footnote text-footnote font-medium text-light-on-surface dark:text-dark-on-surface truncate">Maya: sky looked unreal</p>
+          </div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full bg-light-accent dark:bg-dark-accent shrink-0" aria-label="Unread moment"></span>
+      </a>
+
+      <!-- Read 1:1 Chat (Aarav) -->
+      <a href="../chat/Chat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-[76px] p-md rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl flex items-center gap-md shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <div class="w-[52px] h-[52px] rounded-full overflow-hidden shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCCpkGfzkD4hEcb7DJ50akfh1din0colOYqY_AHnMF9izyG_Cfd1PJrblyHMwUjIF-Bm6xEtHj6jJmANMXXdSDR2829x1gpdisuFe9pXS6XlTOeb5QtJiUMS0ucGwwCewOTR6Taept4K191FisZlizWJh9I3D3xQH-JRwIp8T5KWIANwV20t3kvzJjeiUlwI5UpZShlic0g8lCWNkKzKeM8LsykEUeouEoJjGzm5DBdE4WV6mM" alt="Aarav" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="headline" class="font-headline text-headline text-light-on-surface dark:text-dark-on-surface truncate">Aarav</h2>
+            <span data-design-text-token="footnote" class="font-footnote text-footnote tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">1h</span>
+          </div>
+          <div class="flex items-center gap-sm mt-xs">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCrOvgWRv5u-fSlObWcC-ox1zpcKxAUAJdK0Uce1Ul32ZGWUlZOclUAJYs7nH6iutHvUUfKI025ZUHqPMf2vKJBjzg-V4NemwMJFYrtveRfl4M-SCL9XpNXcHHBr6qOMl2LOBQtJ1bpqthsIvgRiz0clDSoGab5jcdgU21cfigX2lAL7o97Dns33gUHBZskGOj8g_52KBGgxDfotAwdDOJujJHSZJSi3nSwce_wn-LdximFV0ioi0yU11s" alt class="w-6 h-6 rounded-sm object-cover shrink-0">
+            <p data-design-text-token="footnote" class="font-footnote text-footnote text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">nap time</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Read 1:1 Chat (Maya) -->
+      <a href="../chat/Chat.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-h-[76px] p-md rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl flex items-center gap-md shadow-sm transition-transform duration-tap-feedback ease-tap-feedback active:scale-[0.98]">
+        <div class="w-[52px] h-[52px] rounded-full overflow-hidden shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAIKgabNmGc0AuolhvNZMmbJlqAIPBMPW3J73jra-Larr-yDNxcFrNn7SSZepFhAZTezaQzlPnjju3t43tMh1sg5HIi1fvD71bS9rxYwp0vohCzSJWynTxTWXsq8kCB3S4B31sp0g3J0cAGMogTYaeSv7UklE--xaN0AJK10QNFzFuVtbIx-bkoUbnEtQcrUNEpq7sm9lx0sdFtMMIQmJz-LQLC2yQQqxmvpO75O0huNp9ctk" alt="Maya" class="w-full h-full object-cover">
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 data-design-text-token="headline" class="font-headline text-headline text-light-on-surface dark:text-dark-on-surface truncate">Maya</h2>
+            <span data-design-text-token="footnote" class="font-footnote text-footnote tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0">Yesterday</span>
+          </div>
+          <div class="flex items-center gap-sm mt-xs">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdd6dBcFz9LbPRsmFIB3C4oWDr5b3DxoD5PxnLe1dtbD3esm90Hp5HHwcNNEjjLMfVSU7GYB0kGUcuufhdSxAbjJIwRS1kdM4lWE98QxpAiFAL71sQgvIlTPNVitCCu9ePd5wa6CHQqoi9gNXJlHRC9VSbKblbrY_kmSoZlK62nVIbZb1vR0tH5s8hkcXJvf1_Vt3RFxLjDiL8wObUiIt16JhuUW0_h1tXLXpzVW-DmLe0cizzs3kl5Pl3" alt class="w-6 h-6 rounded-sm object-cover shrink-0">
+            <p data-design-text-token="footnote" class="font-footnote text-footnote text-light-on-surface-muted dark:text-dark-on-surface-muted truncate">rooftop golden hour</p>
+          </div>
+        </div>
+      </a>
+
+      <!-- Quiet micro-copy footer -->
+      <p data-design-text-token="footnote" class="font-footnote text-footnote text-center text-light-on-surface-muted dark:text-dark-on-surface-muted pt-lg">
+        nothing new yet... go make one
+      </p>
+    </main>
+
+    <!-- Glass Bottom Tab Bar -->
+    <nav aria-label="Primary" class="sticky bottom-0 z-20 px-page-margin pb-md pt-sm">
+      <div class="rounded-card bg-light-surface/70 dark:bg-dark-surface/70 backdrop-blur-xl px-xl py-sm flex items-center justify-around shadow-sm">
+        <a href="ChatsList.html" aria-current="page" class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-xs text-light-primary dark:text-dark-primary">
+          <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">chat_bubble</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Chats</span>
+        </a>
+
+        <a href="../camera/Camera.html" aria-label="Open camera" class="w-14 h-14 -my-3 rounded-full bg-gradient-to-br from-brand-coral to-brand-peach text-light-on-accent flex items-center justify-center shadow-md transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+          <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">photo_camera</span>
+        </a>
+
+        <a href="#profile" class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">person</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    const html = document.documentElement;
+    const toggle = document.getElementById('theme-toggle');
+    const icon = document.getElementById('theme-icon');
+    const label = document.getElementById('theme-label');
+
+    toggle.addEventListener('click', () => {
+      const isDark = html.classList.toggle('dark');
+      icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      label.textContent = isDark ? 'Light' : 'Dark';
+    });
+  </script>
+
+
+</body></html>

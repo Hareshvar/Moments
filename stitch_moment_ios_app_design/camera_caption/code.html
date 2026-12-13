@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camera — Moment</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#FF6B6B',
+        'brand-peach': '#FFB38A',
+        'light-background': '#FAF8F6',
+        'light-on-background': '#111114',
+        'light-surface': '#FFFFFF',
+        'light-surface-container': '#F2EFEA',
+        'light-on-surface': '#111114',
+        'light-on-surface-muted': '#6E6E73',
+        'light-primary': '#D63B41',
+        'light-on-primary': '#FFFFFF',
+        'light-accent': '#B79CFF',
+        'light-on-accent': '#111114',
+        'light-success': '#34C759',
+        'light-on-success': '#111114',
+        'light-error': '#FF3B30',
+        'light-on-error': '#111114',
+        'dark-background': '#0B0B0F',
+        'dark-on-background': '#F5F5F7',
+        'dark-surface': '#1C1C22',
+        'dark-surface-container': '#26262E',
+        'dark-on-surface': '#F5F5F7',
+        'dark-on-surface-muted': '#A1A1A6',
+        'dark-primary': '#FF6B6B',
+        'dark-on-primary': '#111114',
+        'dark-accent': '#C7B3FF',
+        'dark-on-accent': '#111114',
+        'dark-success': '#30D158',
+        'dark-on-success': '#111114',
+        'dark-error': '#FF453A',
+        'dark-on-error': '#111114',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'photo': '20px',
+        'card': '24px',
+        'pill': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-margin': '16px',
+        'page-margin-wide': '24px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'footnote': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'caption': ['"Nunito"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-brand': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'large-title': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'large-title-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-2': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body': ['17px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'footnote': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-photo': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '150ms',
+        'photo-arrive': '320ms',
+        'sheet-enter': '380ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'photo-arrive': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'photo-arrive': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'sheet-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+  <div class="relative min-h-[884px] w-full max-w-[440px] mx-auto overflow-hidden flex flex-col justify-between bg-dark-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-screen Live Viewfinder / Captured Photo -->
+    <div class="absolute inset-0">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBK6roKprQwnFg8Qby-iRHCn93AjIDZFay1LsJSwD42fuCue_gXKmpsj77SCzEECl_SJGp6B5QMANVzRk2vtpSAgfMQT8z9vaMFUBBFRdCJThGmlIDl-2nIsBiSpHgpl0ii3yy43ZbSpxSJTN9ft0TZvTuuulzXKD3mNvS4GGHgtFK9AruqJ3ieEAbmpBd4-3jIM8EDRCAXEt1qohjyB_FikpiXfkQBCYVEuiggB3cvXLza62bc1snpcHRBdA" alt="Sunlit apartment desk with iced latte and film camera" class="w-full h-full object-cover">
+      <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-dark-background/70 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-dark-background/85 via-dark-background/40 to-transparent"></div>
+    </div>
+
+    <!-- Top Minimal Controls -->
+    <header class="relative z-10 px-page-margin pt-md flex items-center justify-between">
+      <a href="../chats-list/ChatsList.html" aria-label="Close camera" class="w-11 h-11 rounded-pill bg-dark-surface/70 backdrop-blur-xl text-dark-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+      </a>
+
+      <!-- State switcher pill so user can preview Live vs After Capture -->
+      <div class="p-xs rounded-pill bg-dark-surface/70 backdrop-blur-xl flex items-center gap-xs">
+        <button type="button" id="mode-live" class="px-md py-xs rounded-pill bg-light-surface text-light-on-surface font-label text-label-sm">Live</button>
+        <button type="button" id="mode-captured" class="px-md py-xs rounded-pill text-dark-on-surface font-label text-label-sm">After capture</button>
+      </div>
+
+      <button type="button" id="btn-flash" aria-label="Toggle flash" class="w-11 h-11 rounded-pill bg-dark-surface/70 backdrop-blur-xl text-dark-on-surface flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" id="flash-icon" aria-hidden="true">flash_off</span>
+      </button>
+    </header>
+
+    <!-- Live Camera Bottom Bar -->
+    <footer id="controls-live" class="relative z-10 px-page-margin pb-2xl flex items-center justify-between">
+      <div class="w-11 h-11" aria-hidden="true"></div>
+
+      <!-- Large Shutter Button with Coral-to-Peach Gradient Ring -->
+      <button type="button" id="btn-shutter" aria-label="Capture moment" class="w-20 h-20 rounded-full p-1 bg-gradient-to-br from-brand-coral to-brand-peach shadow-lg transition-transform duration-tap-feedback ease-tap-feedback active:scale-90">
+        <span class="block w-full h-full rounded-full bg-light-surface border-4 border-dark-background/20"></span>
+      </button>
+
+      <!-- Flip Camera -->
+      <button type="button" aria-label="Flip camera" class="w-11 h-11 rounded-pill bg-dark-surface/70 backdrop-blur-xl text-dark-on-surface flex items-center justify-center transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">flip_camera_ios</span>
+      </button>
+    </footer>
+
+    <!-- After Capture: Tap-to-type Caption + Recipient Chip + Send Pill -->
+    <div id="controls-captured" hidden class="relative z-10 flex-1 flex flex-col justify-end px-page-margin pb-2xl gap-xl">
+      <!-- Editable Rounded Caption -->
+      <div class="flex flex-col items-center text-center mb-lg">
+        <label class="w-full">
+          <span class="sr-only">Photo caption</span>
+          <input type="text" value="afternoon sun at my desk" aria-label="Photo caption" class="w-full bg-transparent border-0 text-center font-caption text-caption-photo text-light-surface drop-shadow-md focus:ring-0 placeholder:text-light-surface/70">
+        </label>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-surface/80 mt-xs">tap to edit caption</span>
+      </div>
+
+      <!-- Recipient Chip & Send Pill -->
+      <div class="flex items-center justify-between gap-md">
+        <button type="button" id="btn-recipient" class="min-h-[44px] px-lg py-sm rounded-pill bg-dark-surface/75 backdrop-blur-xl text-dark-on-surface flex items-center gap-sm shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnHaXOUXbpUJH78cwAlIRm22pESzDCO32T7Mwp-zgqPeBxiWWrcmsXnpCVTDMHKNjDTSmUUxeYcp7QNiIBGHiQbxrH61q20q0PDZmOXUXFPly4O-O3-f7Cu1xKip2Hha-xU6dipzQwkQDpI0NignlCiZKugdBOHzrgZwvb_2M3dt6uMBHcBNpBgWqholaK1y-GZRIa7HU7zS8Q9hVYvzdOn-MuL0h8bXkMvCgpvkQvoLF9yRc" alt class="w-6 h-6 rounded-full object-cover">
+          <span data-design-text-token="headline" class="font-headline text-headline" id="recipient-text">to Riya ♥</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="btn-send" class="min-h-[48px] px-xl py-md rounded-pill bg-gradient-to-r from-brand-coral to-brand-peach text-light-on-accent font-headline text-headline shadow-md inline-flex items-center gap-xs transition-transform duration-tap-feedback ease-tap-feedback active:scale-95">
+          <span data-design-text-token="headline">Send</span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sent Toast -->
+    <div id="sent-toast" hidden class="absolute top-20 left-1/2 -translate-x-1/2 z-30 px-lg py-sm rounded-pill bg-dark-surface/85 backdrop-blur-xl text-dark-on-surface shadow-md flex items-center gap-xs">
+      <span class="material-symbols-outlined text-[18px] text-dark-success" aria-hidden="true">check_circle</span>
+      <span data-design-text-token="footnote" class="font-footnote text-footnote font-semibold">sent ✓</span>
+    </div>
+  </div>
+
+  <script>
+    const modeLive = document.getElementById('mode-live');
+    const modeCaptured = document.getElementById('mode-captured');
+    const controlsLive = document.getElementById('controls-live');
+    const controlsCaptured = document.getElementById('controls-captured');
+    const btnShutter = document.getElementById('btn-shutter');
+    const btnSend = document.getElementById('btn-send');
+    const sentToast = document.getElementById('sent-toast');
+    const btnFlash = document.getElementById('btn-flash');
+    const flashIcon = document.getElementById('flash-icon');
+    const btnRecipient = document.getElementById('btn-recipient');
+    const recipientText = document.getElementById('recipient-text');
+
+    function setCaptured(isCaptured) {
+      controlsLive.hidden = isCaptured;
+      controlsCaptured.hidden = !isCaptured;
+      modeLive.className = isCaptured
+        ? 'px-md py-xs rounded-pill text-dark-on-surface font-label text-label-sm'
+        : 'px-md py-xs rounded-pill bg-light-surface text-light-on-surface font-label text-label-sm';
+      modeCaptured.className = isCaptured
+        ? 'px-md py-xs rounded-pill bg-light-surface text-light-on-surface font-label text-label-sm'
+        : 'px-md py-xs rounded-pill text-dark-on-surface font-label text-label-sm';
+    }
+
+    modeLive.addEventListener('click', () => setCaptured(false));
+    modeCaptured.addEventListener('click', () => setCaptured(true));
+    btnShutter.addEventListener('click', () => setCaptured(true));
+
+    btnFlash.addEventListener('click', () => {
+      flashIcon.textContent = flashIcon.textContent === 'flash_off' ? 'flash_on' : 'flash_off';
+    });
+
+    const recipients = ['to Riya ♥', 'to Roomies', 'to Aarav'];
+    let rIdx = 0;
+    btnRecipient.addEventListener('click', () => {
+      rIdx = (rIdx + 1) % recipients.length;
+      recipientText.textContent = recipients[rIdx];
+    });
+
+    btnSend.addEventListener('click', () => {
+      sentToast.hidden = false;
+      setTimeout(() => { sentToast.hidden = true; }, 1800);
+    });
+  </script>
+
+
+</body></html>
