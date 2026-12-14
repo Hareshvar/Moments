@@ -160,7 +160,7 @@ Rules enforced in the database:
 | Table | Read | Write |
 | --- | --- | --- |
 | `profiles` | Yourself, people you share a chat with, and people with a pending request to or from you | Yourself |
-| `connection_requests` | Sender and recipient | Sender creates; recipient answers through `respond_to_request` |
+| `connection_requests` | Sender and recipient | Sender creates through `send_request`; recipient answers through `respond_to_request` |
 | `chats`, `chat_members` | Members | Created only by server functions; you update only your own `privacy_mode` and `reply_layout` |
 | `messages` | Members | Members insert as themselves. Sender deletes: the row is marked deleted and its three image files are removed from storage |
 | `message_views` | Members | Your own rows |
@@ -171,9 +171,11 @@ Database functions:
 | Function | Does |
 | --- | --- |
 | `is_member(chat_id)` | Used by the row rules, avoids recursive policies |
-| `find_user(username)` | Exact match only, skips hidden users, returns id and username |
+| `find_user(name)` | Exact match only, skips hidden users. Returns the person and how you relate to them (self, connected, requested, incoming, none) |
+| `send_request(name)` | Sends a request by username. A second tap, or a decline less than 24 hours ago, changes nothing; asking someone who already asked you connects you both |
 | `respond_to_request(id, accept)` | Accepts and creates the chat and both memberships in one transaction |
 | `redeem_invite(code)` | Same result, from an invite link |
+| `create_invite()`, `invite_preview(code)` | Makes a 16-character invite code valid for 7 days; shows who sent an invite before you connect |
 | `create_widget_token()` | Revokes the old token and returns a new one, once |
 
 Storage is one private bucket, `photos`, with paths `{chat_id}/{message_id}/{full|thumb|blur}.jpg`. Only chat members can upload or read, checked from the first folder name. Only the sender can delete a message's files.

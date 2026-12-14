@@ -19,6 +19,12 @@ npm run lint
 npm run typecheck
 ```
 
+Access rules (Edge_Case SEC-01 and the CONN cases). Runs as made-up users in one transaction that is rolled back, so it leaves nothing behind. Run it after every migration:
+
+```bash
+npx supabase db query --remote --yes -f supabase/tests/access.sql
+```
+
 ## Layout
 
 | Path | Holds |

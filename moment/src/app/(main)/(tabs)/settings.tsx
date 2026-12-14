@@ -1,0 +1,157 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import { ScrollView, Switch, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTabBarClearance } from '@/components/TabBar';
+import { Avatar, Button, Glass, Icon, PressableScale, Text } from '@/components/ui';
+import { setHideFromSearch, signOut } from '@/features/auth/api';
+import { profileQueryKey, useAuth } from '@/features/auth/AuthProvider';
+import { personName } from '@/features/connections/api';
+import { isNetworkError } from '@/lib/errors';
+import { devKitEnabled } from '@/lib/flags';
+import { maxContentWidth } from '@/theme/tokens';
+import { usePalette } from '@/theme/use-scheme';
+
+/**
+ * Profile tab. No Stitch screen yet: an iOS grouped list after `Moment_Design.md` 5.8.
+ * Phase 2 has search visibility and sign out; Phase 4 adds privacy mode and reply
+ * layout, and Phase 5 the widget section.
+ */
+export default function Settings() {
+  const { session, profile } = useAuth();
+  const queryClient = useQueryClient();
+  const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
+  const palette = usePalette();
+  const userId = session?.user.id;
+
+  const hide = useMutation({
+    mutationFn: (value: boolean) => setHideFromSearch(userId as string, value),
+    onSuccess: (updated) => queryClient.setQueryData(profileQueryKey(userId), updated),
+  });
+
+  if (!profile) return null;
+  const name = personName({ username: profile.username, displayName: profile.display_name });
+  const hidden = hide.isPending
+    ? (hide.variables ?? profile.hide_from_search)
+    : profile.hide_from_search;
+
+  return (
+    <ScrollView
+      className="flex-1 bg-light-background dark:bg-dark-background"
+      contentContainerStyle={{ paddingTop: insets.top, paddingBottom: clearance }}
+    >
+      <View
+        className="w-full gap-xl self-center px-page-margin"
+        style={{ maxWidth: maxContentWidth }}
+      >
+        <Text
+          variant="large-title"
+          tone="none"
+          accessibilityRole="header"
+          className="pt-md text-light-on-background dark:text-dark-on-background"
+        >
+          Profile
+        </Text>
+
+        <View className="items-center gap-sm">
+          <Avatar name={name} size={88} />
+          <Text variant="title-2">@{profile.username}</Text>
+        </View>
+
+        <Section
+          title="Privacy"
+          footer={
+            hide.isError
+              ? isNetworkError(hide.error)
+                ? "you're offline. try again in a moment"
+                : "couldn't save that. try again"
+              : 'people can still connect with your invite link'
+          }
+          footerTone={hide.isError ? 'error' : 'muted'}
+        >
+          <Row label="hide me from search">
+            <Switch
+              value={hidden}
+              onValueChange={(value) => hide.mutate(value)}
+              disabled={hide.isPending}
+              trackColor={{ true: palette.success }}
+              accessibilityLabel="Hide me from search"
+            />
+          </Row>
+        </Section>
+
+        <Section title="Account">
+          <PressableScale
+            scaleTo={0.99}
+            onPress={() => signOut().catch(() => {})}
+            accessibilityRole="button"
+            accessibilityLabel="Sign out"
+          >
+            <Row label="Sign out" tone="error">
+              <Icon name="logout" size={20} color={palette.error} />
+            </Row>
+          </PressableScale>
+        </Section>
+
+        {devKitEnabled ? (
+          <Button variant="text" label="Open UI kit" onPress={() => router.push('/dev/kit')} />
+        ) : null}
+      </View>
+    </ScrollView>
+  );
+}
+
+function Section({
+  title,
+  footer,
+  footerTone = 'muted',
+  children,
+}: {
+  title: string;
+  footer?: string;
+  footerTone?: 'muted' | 'error';
+  children: ReactNode;
+}) {
+  return (
+    <View className="gap-sm">
+      <Text variant="footnote" weight={600} tone="muted" className="px-lg uppercase">
+        {title}
+      </Text>
+      <View className="rounded-card shadow-sm">
+        <Glass className="rounded-card">{children}</Glass>
+      </View>
+      {footer ? (
+        <Text
+          variant="footnote"
+          tone={footerTone}
+          className="px-lg"
+          accessibilityLiveRegion={footerTone === 'error' ? 'polite' : undefined}
+        >
+          {footer}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function Row({
+  label,
+  tone = 'default',
+  children,
+}: {
+  label: string;
+  tone?: 'default' | 'error';
+  children?: ReactNode;
+}) {
+  return (
+    <View className="min-h-[52px] flex-row items-center justify-between gap-md px-lg py-sm">
+      <Text tone={tone} className="flex-1">
+        {label}
+      </Text>
+      {children}
+    </View>
+  );
+}

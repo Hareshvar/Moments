@@ -3,7 +3,8 @@
  * widget (Edge_Case AUTH-14). Kept in memory: the sign-in flow never reloads
  * the page, and a cold start from the widget re-opens the same address anyway.
  */
-const RESUMABLE = /^\/(view|camera)(\/|$|\?)/;
+// Invite links too, so one opened while signed out still connects after sign-up (CONN-14).
+const RESUMABLE = /^\/(view|camera|invite)(\/|$|\?)/;
 
 let pending: string | null = null;
 

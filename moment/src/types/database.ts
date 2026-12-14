@@ -12,33 +12,162 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
+      chat_members: {
+        Row: {
+          chat_id: string
+          joined_at: string
+          privacy_mode: boolean
+          reply_layout: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          joined_at?: string
+          privacy_mode?: boolean
+          reply_layout?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          joined_at?: string
+          privacy_mode?: boolean
+          reply_layout?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_members_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chats: {
+        Row: {
+          created_at: string
+          direct_key: string | null
+          id: string
+          last_activity_at: string
+          name: string | null
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          direct_key?: string | null
+          id?: string
+          last_activity_at?: string
+          name?: string | null
+          type?: string
+        }
+        Update: {
+          created_at?: string
+          direct_key?: string | null
+          id?: string
+          last_activity_at?: string
+          name?: string | null
+          type?: string
+        }
+        Relationships: []
+      }
+      connection_requests: {
+        Row: {
+          created_at: string
+          from_user: string
+          id: string
+          responded_at: string | null
+          status: string
+          to_user: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_user: string
+          id?: string
+          responded_at?: string | null
+          status?: string
+          to_user: string
+        }
+        Update: {
+          created_at?: string
+          from_user?: string
+          id?: string
+          responded_at?: string | null
+          status?: string
+          to_user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_requests_from_user_fkey"
+            columns: ["from_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_requests_to_user_fkey"
+            columns: ["to_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invites: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string
+          from_user: string
+          used_at: string | null
+          used_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string
+          from_user: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string
+          from_user?: string
+          used_at?: string | null
+          used_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invites_from_user_fkey"
+            columns: ["from_user"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invites_used_by_fkey"
+            columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -71,13 +200,62 @@ export type Database = {
           username?: string
           widget_chat_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_widget_chat_id_fkey"
+            columns: ["widget_chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      create_invite: { Args: Record<PropertyKey, never>; Returns: string }
+      direct_key_for: { Args: { a: string; b: string }; Returns: string }
+      ensure_direct_chat: { Args: { a: string; b: string }; Returns: string }
+      find_user: {
+        Args: { name: string }
+        Returns: {
+          avatar_path: string
+          chat_id: string
+          display_name: string
+          id: string
+          relation: string
+          request_id: string
+          username: string
+        }[]
+      }
+      has_pending_request_with: { Args: { other: string }; Returns: boolean }
+      invite_preview: {
+        Args: { code: string }
+        Returns: {
+          avatar_path: string
+          chat_id: string
+          display_name: string
+          status: string
+          user_id: string
+          username: string
+        }[]
+      }
+      is_member: { Args: { chat_id: string }; Returns: boolean }
+      redeem_invite: { Args: { code: string }; Returns: string }
+      respond_to_request: {
+        Args: { accept: boolean; request_id: string }
+        Returns: string
+      }
+      send_request: {
+        Args: { name: string }
+        Returns: {
+          chat_id: string
+          relation: string
+        }[]
+      }
+      shares_chat_with: { Args: { other: string }; Returns: boolean }
       username_available: { Args: { name: string }; Returns: boolean }
     }
     Enums: {
@@ -207,9 +385,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },

@@ -32,8 +32,8 @@ type LabelledProps = BaseProps & {
   icon?: IconName;
   /** Stretch to the container's width, as on the sign-in screens. */
   fullWidth?: boolean;
-  /** 52 pt (sign-in) or 48 pt (camera "Send"). */
-  size?: 'lg' | 'md';
+  /** 52 pt (sign-in), 48 pt (camera "Send") or 36 pt (row actions such as "Add", tap area padded to 44). */
+  size?: 'lg' | 'md' | 'sm';
 };
 
 type IconOnlyProps = BaseProps & {
@@ -128,13 +128,17 @@ export function Button(props: ButtonProps) {
 
   let inner: ReactNode = (
     <View className="flex-row items-center justify-center gap-xs">
-      <Text variant="headline" tone="on-accent">
+      <Text
+        variant={size === 'sm' ? 'footnote' : 'headline'}
+        weight={size === 'sm' ? 700 : undefined}
+        tone="on-accent"
+      >
         {label}
       </Text>
       {icon ? <Icon name={icon} size={20} color={onAccent} /> : null}
     </View>
   );
-  if (loading) inner = <ActivityIndicator color={onAccent} />;
+  if (loading) inner = <ActivityIndicator size="small" color={onAccent} />;
 
   return (
     <PressableScale
@@ -143,10 +147,11 @@ export function Button(props: ButtonProps) {
       accessibilityLabel={rest.accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
+      hitSlop={size === 'sm' ? 4 : undefined}
       wrapperStyle={fullWidth ? { alignSelf: 'stretch' } : { alignSelf: 'flex-start' }}
       className={[
         'overflow-hidden rounded-pill',
-        size === 'lg' ? 'shadow-sm' : 'shadow-md',
+        size === 'md' ? 'shadow-md' : 'shadow-sm',
         isDisabled ? 'opacity-50' : '',
         className ?? '',
       ].join(' ')}
@@ -156,8 +161,9 @@ export function Button(props: ButtonProps) {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         className={[
-          'items-center justify-center px-xl py-md',
-          size === 'lg' ? 'min-h-[52px]' : 'min-h-[48px]',
+          'items-center justify-center',
+          size === 'sm' ? 'min-h-[36px] px-lg py-xs' : 'px-xl py-md',
+          size === 'lg' ? 'min-h-[52px]' : size === 'md' ? 'min-h-[48px]' : '',
         ].join(' ')}
       >
         {inner}

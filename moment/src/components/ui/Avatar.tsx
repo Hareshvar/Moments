@@ -1,5 +1,8 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { View } from 'react-native';
+
+import { brand } from '@/theme/tokens';
 
 import { Text } from './Text';
 
@@ -24,7 +27,10 @@ function initials(name: string): string {
   return letters.toUpperCase();
 }
 
-/** `avatar-image`: round photo, falling back to initials on surface-container. */
+/** Soft coral-to-peach wash behind initials (Edge_Case CHAT-11). */
+const SOFT_GRADIENT = [`${brand.coral}40`, `${brand.peach}66`] as const;
+
+/** `avatar-image`: round photo, falling back to initials on a soft gradient. */
 export function Avatar({ name, uri, size = 52, ring }: AvatarProps) {
   const shape = { width: size, height: size, borderRadius: size / 2 };
   const ringClass = ring ? 'border-2 border-light-background dark:border-dark-background' : '';
@@ -48,18 +54,24 @@ export function Avatar({ name, uri, size = 52, ring }: AvatarProps) {
       accessibilityRole="image"
       accessibilityLabel={name}
       className={[
-        'items-center justify-center bg-light-surface-container dark:bg-dark-surface-container',
+        'overflow-hidden bg-light-surface-container dark:bg-dark-surface-container',
         ringClass,
       ].join(' ')}
       style={shape}
     >
-      <Text
-        variant={size >= 48 ? 'headline' : 'label-sm'}
-        tone="muted"
-        style={size < 32 ? { fontSize: Math.max(10, size * 0.4) } : undefined}
+      <LinearGradient
+        colors={SOFT_GRADIENT}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
       >
-        {initials(name)}
-      </Text>
+        <Text
+          variant={size >= 48 ? 'headline' : 'label-sm'}
+          style={size < 32 ? { fontSize: Math.max(10, size * 0.4) } : undefined}
+        >
+          {initials(name)}
+        </Text>
+      </LinearGradient>
     </View>
   );
 }

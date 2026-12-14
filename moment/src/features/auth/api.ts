@@ -3,8 +3,10 @@ import type { Database } from '@/types/database';
 
 export type Profile = Pick<
   Database['public']['Tables']['profiles']['Row'],
-  'id' | 'username' | 'display_name' | 'avatar_path'
+  'id' | 'username' | 'display_name' | 'avatar_path' | 'hide_from_search' | 'widget_chat_id'
 >;
+
+const PROFILE_COLUMNS = 'id, username, display_name, avatar_path, hide_from_search, widget_chat_id';
 
 /** Emails a 6-digit code. Creates the account the first time (Implementation 1.3). */
 export async function sendCode(email: string): Promise<void> {
@@ -30,7 +32,7 @@ export async function signOut(): Promise<void> {
 export async function getMyProfile(userId: string): Promise<Profile | null> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, username, display_name, avatar_path')
+    .select(PROFILE_COLUMNS)
     .eq('id', userId)
     .maybeSingle();
   if (error) throw error;
@@ -61,7 +63,7 @@ export async function createProfile(userId: string, username: string): Promise<P
   const { data, error } = await supabase
     .from('profiles')
     .insert({ id: userId, username })
-    .select('id, username, display_name, avatar_path')
+    .select(PROFILE_COLUMNS)
     .single();
   if (error) {
     if (error.code === '23505') {
@@ -76,5 +78,17 @@ export async function createProfile(userId: string, username: string): Promise<P
     if (error.code === '23514') throw new UsernameInvalidError();
     throw error;
   }
+  return data;
+}
+
+/** Hides you from username search. Pending requests and invite links still work (CONN-10). */
+export async function setHideFromSearch(userId: string, hide: boolean): Promise<Profile> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ hide_from_search: hide })
+    .eq('id', userId)
+    .select(PROFILE_COLUMNS)
+    .single();
+  if (error) throw error;
   return data;
 }

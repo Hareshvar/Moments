@@ -8,6 +8,8 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import '@/lib/query-focus';
+
 import { AppFrame } from '@/components/ui';
 import { AuthErrorOverlay, useAuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
