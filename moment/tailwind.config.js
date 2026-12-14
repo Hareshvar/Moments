@@ -5,7 +5,8 @@
  * Same values as `src/theme/tokens.ts`; keep the two in step.
  *
  * Two changes from Stitch, both for React Native:
- * - `darkMode` follows the system setting instead of a class on <html>.
+ * - `darkMode` is 'class', but nothing sets it by hand: phones follow the system
+ *   setting, and on web `src/theme/use-web-color-scheme.ts` sets the class from it.
  * - On iOS and Android a font weight is its own family, so each `font-*` class
  *   points at the loaded weight that Stitch uses it with, and the `fontWeight`
  *   is left out of `fontSize`. Use the `Text` component, or a `font-jakarta-*`
@@ -16,7 +17,7 @@
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
-  darkMode: 'media',
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {

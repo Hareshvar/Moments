@@ -8,11 +8,13 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppFrame } from '@/components/ui';
 import { AuthErrorOverlay, useAuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { useMomentFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 import { useScheme } from '@/theme/use-scheme';
+import { useWebColorScheme } from '@/theme/use-web-color-scheme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -31,7 +33,9 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <StatusBar style="auto" />
-            <RootNavigator />
+            <AppFrame>
+              <RootNavigator />
+            </AppFrame>
           </AuthProvider>
         </QueryClientProvider>
       </SafeAreaProvider>
@@ -43,6 +47,7 @@ function RootNavigator() {
   const scheme = useScheme();
   const { status } = useAuth();
   useAuthGate();
+  useWebColorScheme();
 
   // Keep the splash up until fonts and the stored session are both ready.
   useEffect(() => {

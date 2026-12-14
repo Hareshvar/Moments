@@ -72,8 +72,12 @@ export function Screen({
           </View>
         </ScrollView>
       ) : (
-        <View className={column} style={[width, padding, contentStyle]}>
-          {children}
+        // Safe areas go on an outer view so they add to the screen's own
+        // padding classes (e.g. `pb-2xl`) instead of replacing them.
+        <View style={[{ flex: 1 }, padding]}>
+          <View className={column} style={[width, contentStyle]}>
+            {children}
+          </View>
         </View>
       )}
     </KeyboardAvoidingView>

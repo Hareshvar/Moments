@@ -1,8 +1,14 @@
-import { Text as RNText, useWindowDimensions, type TextProps as RNTextProps } from 'react-native';
+import {
+  Platform,
+  Text as RNText,
+  useWindowDimensions,
+  type TextProps as RNTextProps,
+} from 'react-native';
 
 import {
   resolveFontFamily,
   typography,
+  maxContentWidth,
   type FontWeight,
   type TypographyToken,
 } from '@/theme/tokens';
@@ -64,7 +70,9 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
-  const { width } = useWindowDimensions();
+  const { width: windowWidth } = useWindowDimensions();
+  // On web the app is framed at phone width (AppFrame), so size titles for that width.
+  const width = Platform.OS === 'web' ? Math.min(windowWidth, maxContentWidth) : windowWidth;
   const token =
     variant === 'large-title' && width < LARGE_TITLE_BREAKPOINT
       ? typography['large-title-mobile']

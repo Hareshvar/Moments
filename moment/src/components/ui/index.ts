@@ -1,5 +1,6 @@
 import './interop';
 
+export { AppFrame } from './AppFrame';
 export { Avatar, type AvatarProps } from './Avatar';
 export { Badge, badgeLabel, type BadgeProps } from './Badge';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
