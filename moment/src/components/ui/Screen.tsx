@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { maxContentWidth } from '@/theme/tokens';
@@ -16,6 +23,10 @@ export type ScreenProps = {
   padded?: boolean;
   className?: string;
   contentStyle?: StyleProp<ViewStyle>;
+  /** Moves content up when the keyboard opens, so the focused field stays visible (A11Y-07). */
+  keyboard?: boolean;
+  /** Leave the background transparent, for screens that draw their own behind it. */
+  transparent?: boolean;
 };
 
 /**
@@ -29,6 +40,8 @@ export function Screen({
   padded = true,
   className,
   contentStyle,
+  keyboard,
+  transparent,
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const padding = {
@@ -43,7 +56,11 @@ export function Screen({
   const width = { maxWidth: maxContentWidth };
 
   return (
-    <View className="flex-1 bg-light-background dark:bg-dark-background">
+    <KeyboardAvoidingView
+      enabled={!!keyboard}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      className={transparent ? 'flex-1' : 'flex-1 bg-light-background dark:bg-dark-background'}
+    >
       {scroll ? (
         <ScrollView
           contentContainerStyle={[{ flexGrow: 1 }, padding]}
@@ -59,6 +76,6 @@ export function Screen({
           {children}
         </View>
       )}
-    </View>
+    </KeyboardAvoidingView>
   );
 }
