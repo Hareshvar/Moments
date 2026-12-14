@@ -25,7 +25,6 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Moment",
       "shortName": "Moment",
-      "themeColor": "#FAF8F6",
       "backgroundColor": "#FAF8F6"
     },
     "plugins": [
