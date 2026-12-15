@@ -30,8 +30,10 @@ import {
   type StateViewProps,
 } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { chatTitle, useChats, type ChatSummary } from '@/features/chats/api';
+import { chatTitle, pickDefaultChat, useChats, type ChatSummary } from '@/features/chats/api';
+import { fetchMessage } from '@/features/messages/api';
 import { queuePhoto } from '@/features/messages/outbox';
+import { ReplyChip } from '@/features/messages/ReplyChip';
 import { RecipientSheet } from '@/features/photos/RecipientSheet';
 import { takePhotoWithSystemCamera } from '@/features/photos/system-camera';
 import { confirmAsync } from '@/lib/confirm';
@@ -86,7 +88,7 @@ export default function Camera() {
   }, [getPermission]);
 
   const target = useMemo(
-    () => pickTarget(chats.data, params.chatId, profile?.widget_chat_id ?? null),
+    () => pickDefaultChat(chats.data, params.chatId, profile?.widget_chat_id ?? null),
     [chats.data, params.chatId, profile?.widget_chat_id],
   );
 
@@ -134,24 +136,6 @@ export default function Camera() {
   );
 }
 
-/**
- * Which chat the photo goes to: the one asked for, else the widget's chat, else the
- * most recent one (CAM-15). Null when there are no chats (CAM-14).
- */
-function pickTarget(
-  chats: ChatSummary[] | undefined,
-  requested: string | undefined,
-  widgetChatId: string | null,
-): ChatSummary | null {
-  if (!chats || chats.length === 0) return null;
-  return (
-    chats.find((c) => c.id === requested) ??
-    chats.find((c) => c.id === widgetChatId) ??
-    chats[0] ??
-    null
-  );
-}
-
 function close() {
   if (router.canGoBack()) router.back();
   else router.replace('/chats');
@@ -196,6 +180,8 @@ function CameraFlow({
 
   const chat = chats.find((c) => c.id === chatId) ?? chats[0];
   const isWeb = Platform.OS === 'web';
+  // A reply belongs to the chat it was started in; sending elsewhere makes it a normal photo.
+  const activeReplyTo = replyTo && chat?.id === initialChatId ? replyTo : null;
 
   // Pause the camera while the app is in the background; a taken photo and its caption stay (CAM-18).
   useEffect(() => {
@@ -273,6 +259,10 @@ function CameraFlow({
     if (!captured || sending || sent || !session || !chat) return;
     setSending(true);
     let images: ProcessedPhoto;
+    // Check the original still exists while the photo finishes resizing.
+    const originalCheck = activeReplyTo
+      ? fetchMessage(activeReplyTo, session.user.id).catch(() => undefined)
+      : Promise.resolve(undefined);
     try {
       images = await captured.processing;
     } catch {
@@ -280,12 +270,21 @@ function CameraFlow({
       return; // startProcessing already went back to the camera with a notice.
     }
 
+    // Deleted while the camera was open: send it as a normal photo (REP-02). If the
+    // check itself failed (offline), keep the link; the outbox drops it if it's stale.
+    let sendReplyTo = activeReplyTo;
+    const original = await originalCheck;
+    if (activeReplyTo && original !== undefined && (!original || original.deletedAt)) {
+      sendReplyTo = null;
+      setNotice('original was deleted');
+    }
+
     queuePhoto({
       id: Crypto.randomUUID(),
       chatId: chat.id,
       senderId: session.user.id,
       caption: cleanOrNull(caption),
-      replyTo,
+      replyTo: sendReplyTo,
       images,
       cameraOpenedAt: openedAt,
     });
@@ -421,6 +420,17 @@ function CameraFlow({
             <View className="h-11 w-11" />
           )}
         </View>
+        {activeReplyTo && session ? (
+          <View className="mt-sm items-center">
+            <ReplyChip
+              replyTo={activeReplyTo}
+              myId={session.user.id}
+              privacy={chat?.myPrivacy ?? false}
+              align="center"
+              scheme="dark"
+            />
+          </View>
+        ) : null}
 
         {captured ? (
           <KeyboardAvoidingView
@@ -453,7 +463,9 @@ function CameraFlow({
         )}
 
         {sent ? <Toast top={insets.top + 64} label="sent ✓" icon="check-circle" success /> : null}
-        {notice ? <Toast top={insets.top + 64} label={notice} icon="error-outline" /> : null}
+        {notice ? (
+          <Toast top={insets.top + (sent ? 112 : 64)} label={notice} icon="error-outline" />
+        ) : null}
       </View>
     </View>
   );

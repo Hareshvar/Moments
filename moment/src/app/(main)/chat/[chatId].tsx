@@ -9,6 +9,7 @@ import {
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ListViewToken,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,6 +25,7 @@ import {
 } from '@/features/messages/api';
 import { Arrival } from '@/features/messages/Arrival';
 import { Composer } from '@/features/messages/Composer';
+import { CoveredCard } from '@/features/messages/CoveredCard';
 import {
   cancel,
   localImageFor,
@@ -34,6 +36,8 @@ import {
 } from '@/features/messages/outbox';
 import { PhotoCard } from '@/features/messages/PhotoCard';
 import { useChatRealtime } from '@/features/messages/realtime';
+import { ReplyChip } from '@/features/messages/ReplyChip';
+import { markSeen } from '@/features/messages/seen';
 import { DeletedNote, TextBubble } from '@/features/messages/TextBubble';
 import { confirmAsync, notify } from '@/lib/confirm';
 import { isNetworkError } from '@/lib/errors';
@@ -163,7 +167,7 @@ function Header({ chat, onBack }: { chat: ChatSummary | null; onBack: () => void
 function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
   const insets = useSafeAreaInsets();
   const palette = usePalette();
-  const messages = useMessages(chat.id);
+  const messages = useMessages(chat.id, myId);
   const outbox = useOutbox(chat.id);
   const deleteMessage = useDeleteMessage();
   const listRef = useRef<FlatList<Item>>(null);
@@ -179,7 +183,9 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
 
   // Messages that arrive while the chat is open fade and scale in.
   const [arrived, setArrived] = useState<ReadonlySet<string>>(() => new Set());
-  useChatRealtime(chat.id, (id) => setArrived((prev) => new Set(prev).add(id)));
+  useChatRealtime(chat.id, {
+    onInsert: (m) => setArrived((prev) => new Set(prev).add(m.id)),
+  });
 
   // --- Newest at the bottom, without jumping while you read older ones (CHAT-06) --------
 
@@ -234,6 +240,73 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
   // --- Actions ---------------------------------------------------------------
 
   const openCamera = () => router.push(`/camera?chatId=${chat.id}` as Href);
+  const openViewer = (messageId: string) =>
+    router.push(`/view?chatId=${chat.id}&messageId=${messageId}` as Href);
+
+  /** Covered: your partner's photo, privacy on, not revealed yet (Implementation 4.6). */
+  const isCovered = (m: Message) =>
+    chat.myPrivacy && m.kind === 'photo' && m.senderId !== myId && !m.seenByMe && !m.deletedAt;
+
+  // A clear photo from your partner that stays on screen for about a second counts as
+  // seen, so reading the chat clears the unread dot (VIEW-06). Covered ones need scratching.
+  const isCoveredRef = useRef(isCovered);
+  useEffect(() => {
+    isCoveredRef.current = isCovered;
+  });
+  // Stable for the list's lifetime, as FlatList requires.
+  const [onViewableItemsChanged] = useState(
+    () =>
+      ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+        const ids = viewableItems.flatMap(({ item }) => {
+          const it = item as Item | undefined;
+          return it?.type === 'message' &&
+            it.message.kind === 'photo' &&
+            it.message.senderId !== myId &&
+            !it.message.seenByMe &&
+            !it.message.deletedAt &&
+            !isCoveredRef.current(it.message)
+            ? [it.message.id]
+            : [];
+        });
+        if (ids.length > 0) markSeen(chat.id, ids);
+      },
+  );
+  const [viewability] = useState(() => ({
+    itemVisiblePercentThreshold: 60,
+    minimumViewTime: 1000,
+  }));
+
+  // --- "Replying to": scroll to the original, loading older messages until it's found (REP-07)
+
+  const scrollTarget = useRef<string | null>(null);
+
+  /** Scrolls to the target if it's loaded; otherwise asks for the next older page. */
+  const seekTarget = (list: Item[]) => {
+    const target = scrollTarget.current;
+    if (!target) return;
+    const index = list.findIndex((it) => it.key === target);
+    if (index >= 0) {
+      scrollTarget.current = null;
+      listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
+    } else if (messages.hasNextPage) {
+      if (!messages.isFetchingNextPage) void messages.fetchNextPage();
+    } else {
+      scrollTarget.current = null;
+    }
+  };
+
+  const scrollToMessage = (messageId: string | null) => {
+    if (!messageId) return;
+    scrollTarget.current = messageId;
+    seekTarget(items);
+  };
+
+  // Each older page that arrives gets another look.
+  useEffect(() => {
+    seekTarget(items);
+    // Only when the loaded messages change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items]);
 
   const sendText = (text: string) =>
     queueText({ id: Crypto.randomUUID(), chatId: chat.id, senderId: myId, text });
@@ -279,16 +352,27 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
       return (
         <Arrival animate>
           {p.kind === 'photo' ? (
-            <PhotoCard
-              path={null}
-              localUri={p.localUri}
-              caption={p.body}
-              time="just now"
-              mine
-              who="your photo"
-              pending={pending}
-              onLongPress={() => void confirmCancel(p)}
-            />
+            <View className="gap-xs">
+              {p.replyTo ? (
+                <ReplyChip
+                  replyTo={p.replyTo}
+                  myId={myId}
+                  privacy={chat.myPrivacy}
+                  align="end"
+                  onPress={() => scrollToMessage(p.replyTo)}
+                />
+              ) : null}
+              <PhotoCard
+                path={null}
+                localUri={p.localUri}
+                caption={p.body}
+                time="just now"
+                mine
+                who="your photo"
+                pending={pending}
+                onLongPress={() => void confirmCancel(p)}
+              />
+            </View>
           ) : (
             <TextBubble
               text={p.body ?? ''}
@@ -309,7 +393,14 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
     if (m.deletedAt) {
       content = <DeletedNote kind={m.kind} mine={mine} />;
     } else if (m.kind === 'photo') {
-      content = (
+      const card = isCovered(m) ? (
+        <CoveredCard
+          blurPath={m.blurPath}
+          time={time}
+          from={nameOf(m.senderId)}
+          onPress={() => openViewer(m.id)}
+        />
+      ) : (
         <PhotoCard
           path={m.photoPath}
           localUri={mine ? localImageFor(m.id) : null}
@@ -317,9 +408,24 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
           time={time}
           mine={mine}
           who={mine ? 'your photo' : `photo from ${nameOf(m.senderId)}`}
+          onPress={() => openViewer(m.id)}
           // Only your own messages can be deleted (DEL-02).
           onLongPress={mine ? () => void confirmDelete(m) : undefined}
         />
+      );
+      content = m.replyTo ? (
+        <View className="gap-xs">
+          <ReplyChip
+            replyTo={m.replyTo}
+            myId={myId}
+            privacy={chat.myPrivacy}
+            align={mine ? 'end' : 'start'}
+            onPress={() => scrollToMessage(m.replyTo)}
+          />
+          {card}
+        </View>
+      ) : (
+        card
       );
     } else {
       content = (
@@ -366,6 +472,16 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
         ItemSeparatorComponent={() => <View className="h-md" />}
         onScroll={onScroll}
         scrollEventThrottle={32}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewability}
+        onScrollToIndexFailed={({ index, averageItemLength }) => {
+          // Not measured yet: jump close, then try again.
+          listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
+          setTimeout(
+            () => listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true }),
+            120,
+          );
+        }}
         // Older messages load as you scroll up, 30 at a time (CHAT-08). The list is inverted,
         // so they're added above what you're reading and it doesn't move (CHAT-07).
         onEndReached={() => {

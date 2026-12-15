@@ -15,6 +15,7 @@ import { AuthErrorOverlay, useAuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { usePresence } from '@/features/auth/presence';
 import { bindOutbox } from '@/features/messages/outbox';
+import { bindSeen } from '@/features/messages/seen';
 import { useMomentFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 import { useScheme } from '@/theme/use-scheme';
@@ -29,6 +30,7 @@ export default function RootLayout() {
       defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
     });
     bindOutbox(client);
+    bindSeen(client);
     return client;
   });
 

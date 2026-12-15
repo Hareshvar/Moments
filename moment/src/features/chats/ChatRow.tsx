@@ -11,7 +11,7 @@ import { chatTitle, type ChatPreview, type ChatSummary } from './api';
 export type ChatRowProps = {
   chat: ChatSummary;
   onPress: () => void;
-  /** Lilac dot, bold name and full-colour text. Phase 4 fills this from unseen photos. */
+  /** Lilac dot, bold name and full-colour text, while a photo from them is unseen. */
   unread?: boolean;
   /** Newest message: a 24 pt thumbnail and its caption, or the text. */
   preview?: ChatPreview | null;

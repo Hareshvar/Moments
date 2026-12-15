@@ -4,9 +4,16 @@ import { useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database';
 
-import { messagesKeys, toMessage, upsertMessageInCache } from './api';
+import { messagesKeys, toMessage, upsertMessageInCache, type Message } from './api';
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
+
+type Handlers = {
+  /** A message that arrived while the screen is open. */
+  onInsert?: (message: Message) => void;
+  /** A message that changed, e.g. was deleted (DEL-04). */
+  onUpdate?: (message: Message) => void;
+};
 
 /**
  * Live messages for one open chat: new photos and texts, and deletions.
@@ -15,15 +22,11 @@ type MessageRow = Database['public']['Tables']['messages']['Row'];
  * the chat refetches so nothing sent in the meantime is missed (SEND-10, SEND-11).
  * Realtime applies the row rules, so only members hear about a chat.
  */
-export function useChatRealtime(
-  chatId: string | undefined,
-  /** Called for each message that arrives while the chat is open. */
-  onArrive?: (messageId: string, senderId: string) => void,
-): void {
+export function useChatRealtime(chatId: string | undefined, handlers?: Handlers): void {
   const queryClient = useQueryClient();
-  const onArriveRef = useRef(onArrive);
+  const handlersRef = useRef(handlers);
   useEffect(() => {
-    onArriveRef.current = onArrive;
+    handlersRef.current = handlers;
   });
 
   useEffect(() => {
@@ -41,13 +44,17 @@ export function useChatRealtime(
         (payload) => {
           const message = toMessage(payload.new);
           upsertMessageInCache(queryClient, message);
-          onArriveRef.current?.(message.id, message.senderId);
+          handlersRef.current?.onInsert?.(message);
         },
       )
       .on<MessageRow>(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'messages', filter },
-        (payload) => upsertMessageInCache(queryClient, toMessage(payload.new)),
+        (payload) => {
+          const message = toMessage(payload.new);
+          upsertMessageInCache(queryClient, message);
+          handlersRef.current?.onUpdate?.(message);
+        },
       )
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') {

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { Person } from '@/features/connections/api';
 import { supabase } from '@/lib/supabase';
@@ -12,6 +12,10 @@ export type ChatSummary = {
   others: ChatMember[];
   lastActivityAt: string;
   createdAt: string;
+  /** Your own privacy mode for this chat (Architecture 2: per person, per chat). */
+  myPrivacy: boolean;
+  /** Your own reply layout. Side by side unlocks in Phase 7. */
+  myReplyLayout: 'single' | 'side_by_side';
 };
 
 export type ChatMember = Person & {
@@ -35,11 +39,12 @@ export const chatsKeys = {
   all: ['chats'] as const,
   list: ['chats', 'list'] as const,
   previews: ['chats', 'previews'] as const,
+  unseen: ['chats', 'unseen'] as const,
   one: (chatId: string) => ['chats', 'one', chatId] as const,
 };
 
 const CHAT_COLUMNS =
-  'id, type, name, last_activity_at, created_at, chat_members(user_id, profile:profiles(id, username, display_name, avatar_path, last_active_at))';
+  'id, type, name, last_activity_at, created_at, chat_members(user_id, privacy_mode, reply_layout, profile:profiles(id, username, display_name, avatar_path, last_active_at))';
 
 type ChatRow = {
   id: string;
@@ -49,6 +54,8 @@ type ChatRow = {
   created_at: string;
   chat_members: {
     user_id: string;
+    privacy_mode: boolean;
+    reply_layout: string;
     profile: {
       id: string;
       username: string;
@@ -60,7 +67,10 @@ type ChatRow = {
 };
 
 function toSummary(row: ChatRow, myId: string): ChatSummary {
+  const me = row.chat_members.find((m) => m.user_id === myId);
   return {
+    myPrivacy: me?.privacy_mode ?? false,
+    myReplyLayout: me?.reply_layout === 'side_by_side' ? 'side_by_side' : 'single',
     id: row.id,
     type: row.type === 'group' ? 'group' : 'direct',
     name: row.name,
@@ -149,5 +159,65 @@ export function useChat(chatId: string | undefined, myId: string | undefined) {
     queryKey: chatsKeys.one(chatId ?? ''),
     queryFn: () => getChat(chatId as string, myId as string),
     enabled: !!chatId && !!myId,
+  });
+}
+
+/**
+ * The chat the camera and viewer use when none is asked for: the one asked for, else
+ * the widget's chat, else the most recent (CAM-15, VIEW-04). Null with no chats.
+ */
+export function pickDefaultChat(
+  chats: ChatSummary[] | undefined,
+  requested: string | undefined,
+  widgetChatId: string | null,
+): ChatSummary | null {
+  if (!chats || chats.length === 0) return null;
+  return (
+    chats.find((c) => c.id === requested) ??
+    chats.find((c) => c.id === widgetChatId) ??
+    chats[0] ??
+    null
+  );
+}
+
+/** Unseen photos from others, by chat id, for the unread dot. */
+export async function listUnseenCounts(): Promise<Map<string, number>> {
+  const { data, error } = await supabase.rpc('unseen_counts');
+  if (error) throw error;
+  return new Map(data.map((row) => [row.chat_id, row.unseen]));
+}
+
+export function useUnseenCounts(myId: string | undefined) {
+  return useQuery({
+    queryKey: chatsKeys.unseen,
+    queryFn: listUnseenCounts,
+    enabled: !!myId,
+  });
+}
+
+/** Turns your own privacy mode for one chat on or off. Never touches anyone else's (PRIV-06). */
+export async function setChatPrivacy(chatId: string, myId: string, on: boolean): Promise<void> {
+  const { error } = await supabase
+    .from('chat_members')
+    .update({ privacy_mode: on })
+    .eq('chat_id', chatId)
+    .eq('user_id', myId);
+  if (error) throw error;
+}
+
+export function useSetChatPrivacy(myId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chatId, on }: { chatId: string; on: boolean }) =>
+      setChatPrivacy(chatId, myId as string, on),
+    // Covers or uncovers photos straight away (PRIV-04, PRIV-05).
+    onMutate: ({ chatId, on }) => {
+      const patch = (c: ChatSummary) => (c.id === chatId ? { ...c, myPrivacy: on } : c);
+      queryClient.setQueryData<ChatSummary[]>(chatsKeys.list, (old) => old?.map(patch));
+      queryClient.setQueryData<ChatSummary | null>(chatsKeys.one(chatId), (old) =>
+        old ? patch(old) : old,
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: chatsKeys.all }),
   });
 }

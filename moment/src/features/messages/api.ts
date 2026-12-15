@@ -1,6 +1,7 @@
 import {
   useInfiniteQuery,
   useMutation,
+  useQuery,
   useQueryClient,
   type InfiniteData,
   type QueryClient,
@@ -25,6 +26,11 @@ export type Message = {
   replyTo: string | null;
   createdAt: string;
   deletedAt: string | null;
+  /**
+   * You've seen this photo (or scratched it clear). Only meaningful for other people's
+   * photos; it drives privacy covers and the unread dot. It never goes back to false.
+   */
+  seenByMe: boolean;
 };
 
 /** Messages load 30 at a time (CHAT-08). */
@@ -33,15 +39,22 @@ export const PAGE_SIZE = 30;
 const MESSAGE_COLUMNS =
   'id, chat_id, sender_id, kind, body, photo_path, thumb_path, blur_path, reply_to, created_at, deleted_at';
 
+/** Plus your own seen row, if any, so the chat knows which photos are still covered. */
+const LIST_COLUMNS = `${MESSAGE_COLUMNS}, message_views(user_id)`;
+
 export const messagesKeys = {
   all: ['messages'] as const,
   chat: (chatId: string) => ['messages', chatId] as const,
+  one: (messageId: string) => ['messages', 'one', messageId] as const,
 };
 
 export type MessagePages = InfiniteData<Message[], Cursor | null>;
 type Cursor = { createdAt: string; id: string };
 
-export function toMessage(row: Omit<MessageRow, 'send_ms'>): Message {
+type RowWithViews = Omit<MessageRow, 'send_ms'> & { message_views?: { user_id: string }[] };
+
+/** Rows from Realtime carry no seen state; they arrive unseen, which a new message is. */
+export function toMessage(row: RowWithViews): Message {
   return {
     id: row.id,
     chatId: row.chat_id,
@@ -54,6 +67,7 @@ export function toMessage(row: Omit<MessageRow, 'send_ms'>): Message {
     replyTo: row.reply_to,
     createdAt: row.created_at,
     deletedAt: row.deleted_at,
+    seenByMe: (row.message_views?.length ?? 0) > 0,
   };
 }
 
@@ -66,11 +80,17 @@ export function compareNewestFirst(a: Message, b: Message): number {
 }
 
 /** One page of a chat, newest first, starting after `cursor`. */
-export async function listMessages(chatId: string, cursor: Cursor | null): Promise<Message[]> {
+export async function listMessages(
+  chatId: string,
+  myId: string,
+  cursor: Cursor | null,
+): Promise<Message[]> {
   let query = supabase
     .from('messages')
-    .select(MESSAGE_COLUMNS)
+    .select(LIST_COLUMNS)
     .eq('chat_id', chatId)
+    // Only your own seen rows; in a group, others' don't matter here.
+    .eq('message_views.user_id', myId)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(PAGE_SIZE);
@@ -86,18 +106,56 @@ export async function listMessages(chatId: string, cursor: Cursor | null): Promi
   return data.map(toMessage);
 }
 
-export function useMessages(chatId: string | undefined) {
+export function useMessages(chatId: string | undefined, myId: string | undefined) {
   return useInfiniteQuery({
     queryKey: messagesKeys.chat(chatId ?? ''),
-    queryFn: ({ pageParam }) => listMessages(chatId as string, pageParam),
+    queryFn: ({ pageParam }) => listMessages(chatId as string, myId as string, pageParam),
     initialPageParam: null as Cursor | null,
     getNextPageParam: (lastPage) => {
       if (lastPage.length < PAGE_SIZE) return undefined;
       const last = lastPage[lastPage.length - 1];
       return { createdAt: last.createdAt, id: last.id };
     },
-    enabled: !!chatId,
+    enabled: !!chatId && !!myId,
   });
+}
+
+/** One message by id, e.g. the original a reply points to. Null if it's gone or not yours. */
+export async function fetchMessage(messageId: string, myId: string): Promise<Message | null> {
+  const { data, error } = await supabase
+    .from('messages')
+    .select(LIST_COLUMNS)
+    .eq('id', messageId)
+    .eq('message_views.user_id', myId)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toMessage(data) : null;
+}
+
+/**
+ * A message, from a chat that's already loaded if possible, otherwise fetched.
+ * Used for "Replying to" thumbnails.
+ */
+export function useMessage(messageId: string | null | undefined, myId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useQuery({
+    queryKey: messagesKeys.one(messageId ?? ''),
+    queryFn: () => fetchMessage(messageId as string, myId as string),
+    enabled: !!messageId && !!myId,
+    initialData: () => (messageId ? findInChatCaches(queryClient, messageId) : undefined),
+    staleTime: 30_000,
+  });
+}
+
+function findInChatCaches(queryClient: QueryClient, messageId: string): Message | undefined {
+  for (const [, data] of queryClient.getQueriesData<MessagePages>({ queryKey: messagesKeys.all })) {
+    if (!data || !('pages' in data)) continue;
+    for (const page of data.pages) {
+      const found = page.find((m) => m.id === messageId);
+      if (found) return found;
+    }
+  }
+  return undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -117,7 +175,8 @@ export function upsertMessageInCache(queryClient: QueryClient, message: Message)
       page.map((m) => {
         if (m.id !== message.id) return m;
         found = true;
-        return message;
+        // Realtime rows carry no seen state, so keep what we already knew.
+        return { ...message, seenByMe: message.seenByMe || m.seenByMe };
       }),
     );
     if (!found) {
@@ -126,6 +185,29 @@ export function upsertMessageInCache(queryClient: QueryClient, message: Message)
     }
     return { ...old, pages };
   });
+  queryClient.setQueryData<Message | null>(messagesKeys.one(message.id), (old) =>
+    old ? { ...message, seenByMe: message.seenByMe || old.seenByMe } : old,
+  );
+}
+
+/** Shows photos as seen everywhere in the app at once, before the server confirms. */
+export function markSeenInCache(queryClient: QueryClient, chatId: string, ids: string[]): void {
+  const set = new Set(ids);
+  queryClient.setQueryData<MessagePages>(messagesKeys.chat(chatId), (old) =>
+    old
+      ? {
+          ...old,
+          pages: old.pages.map((page) =>
+            page.map((m) => (set.has(m.id) ? { ...m, seenByMe: true } : m)),
+          ),
+        }
+      : old,
+  );
+  for (const id of ids) {
+    queryClient.setQueryData<Message | null>(messagesKeys.one(id), (old) =>
+      old ? { ...old, seenByMe: true } : old,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

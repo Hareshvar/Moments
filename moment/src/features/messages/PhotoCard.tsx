@@ -33,6 +33,8 @@ type Props = {
   /** For VoiceOver: "photo from Riya" or "your photo" (A11Y-04). */
   who: string;
   pending?: PendingState;
+  /** Opens the photo in the viewer. */
+  onPress?: () => void;
   onLongPress?: () => void;
 };
 
@@ -55,6 +57,7 @@ export function PhotoCard({
   mine,
   who,
   pending,
+  onPress,
   onLongPress,
 }: Props) {
   const width = usePhotoCardWidth();
@@ -65,12 +68,14 @@ export function PhotoCard({
 
   return (
     <Pressable
+      onPress={onPress}
       onLongPress={onLongPress}
       delayLongPress={350}
-      disabled={!onLongPress}
+      disabled={!onPress && !onLongPress}
       accessible
-      accessibilityRole="image"
+      accessibilityRole={onPress ? 'imagebutton' : 'image'}
       accessibilityLabel={label}
+      accessibilityHint={onPress ? 'Opens the photo' : undefined}
       accessibilityActions={onLongPress ? [{ name: 'longpress', label: 'Delete' }] : undefined}
       onAccessibilityAction={(e) => {
         if (e.nativeEvent.actionName === 'longpress') onLongPress?.();

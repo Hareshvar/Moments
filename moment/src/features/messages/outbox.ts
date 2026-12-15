@@ -337,6 +337,16 @@ async function run(id: string): Promise<void> {
       if (latest) await cleanUpCancelled(latest);
       return;
     }
+    // The original was deleted before this reply was saved: send it as a plain photo (REP-02).
+    const message =
+      error && typeof error === 'object' && 'message' in error
+        ? String((error as { message: unknown }).message)
+        : '';
+    if (latest.replyTo && message.includes('reply_not_in_chat')) {
+      update(id, { replyTo: null });
+      setTimeout(() => void run(id), 0);
+      return;
+    }
     if (isNetworkError(error)) {
       update(id, { status: 'waiting', error: null });
       scheduleRetry(id, latest.attempts);

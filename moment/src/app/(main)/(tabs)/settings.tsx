@@ -8,6 +8,7 @@ import { useTabBarClearance } from '@/components/TabBar';
 import { Avatar, Button, Glass, Icon, PressableScale, Text } from '@/components/ui';
 import { setHideFromSearch, signOut } from '@/features/auth/api';
 import { profileQueryKey, useAuth } from '@/features/auth/AuthProvider';
+import { chatTitle, useChats, useSetChatPrivacy } from '@/features/chats/api';
 import { personName } from '@/features/connections/api';
 import { hasPendingSends } from '@/features/messages/outbox';
 import { confirmAsync } from '@/lib/confirm';
@@ -18,8 +19,9 @@ import { usePalette } from '@/theme/use-scheme';
 
 /**
  * Profile tab. No Stitch screen yet: an iOS grouped list after `Moment_Design.md` 5.8.
- * Phase 2 has search visibility and sign out; Phase 4 adds privacy mode and reply
- * layout, and Phase 5 the widget section.
+ * Profile, privacy mode per chat, reply layout (locked until Phase 7), search
+ * visibility and sign out. Phase 5 adds the widget section. The username has no edit
+ * option in P0 (USER-10).
  */
 export default function Settings() {
   const { session, profile } = useAuth();
@@ -28,6 +30,9 @@ export default function Settings() {
   const clearance = useTabBarClearance();
   const palette = usePalette();
   const userId = session?.user.id;
+
+  const chats = useChats(userId);
+  const privacy = useSetChatPrivacy(userId);
 
   const hide = useMutation({
     mutationFn: (value: boolean) => setHideFromSearch(userId as string, value),
@@ -64,7 +69,58 @@ export default function Settings() {
         </View>
 
         <Section
-          title="Privacy"
+          title="Privacy mode"
+          footer={
+            privacy.isError
+              ? isNetworkError(privacy.error)
+                ? "you're offline. try again in a moment"
+                : "couldn't save that. try again"
+              : 'their photos stay frosted until you scratch them. only changes your screen'
+          }
+          footerTone={privacy.isError ? 'error' : 'muted'}
+        >
+          {chats.data && chats.data.length > 0 ? (
+            chats.data.map((chat, i) => {
+              const title = chatTitle(chat);
+              return (
+                <View key={chat.id}>
+                  {i > 0 ? <Divider /> : null}
+                  <Row label={`blur photos from ${title}`}>
+                    <Switch
+                      value={chat.myPrivacy}
+                      onValueChange={(on) => privacy.mutate({ chatId: chat.id, on })}
+                      trackColor={{ true: palette.success }}
+                      accessibilityLabel={`Privacy mode for ${title}`}
+                    />
+                  </Row>
+                </View>
+              );
+            })
+          ) : (
+            <Row
+              label={chats.isPending ? 'loading...' : 'connect with someone to use privacy mode'}
+              tone="muted"
+            />
+          )}
+        </Section>
+
+        <Section title="Replies" footer="side by side is coming soon">
+          {/* Locked to one at a time until Phase 7 (Implementation 4.5). */}
+          <View
+            accessible
+            accessibilityLabel="Reply layout: one at a time. Side by side is coming soon"
+          >
+            <Row label="reply layout">
+              <View className="flex-row items-center gap-xs">
+                <Text tone="muted">one at a time</Text>
+                <Icon name="lock-outline" size={16} color={palette.onSurfaceMuted} />
+              </View>
+            </Row>
+          </View>
+        </Section>
+
+        <Section
+          title="Search"
           footer={
             hide.isError
               ? isNetworkError(hide.error)
@@ -153,13 +209,17 @@ function Section({
   );
 }
 
+function Divider() {
+  return <View className="ml-lg h-px bg-light-surface-container dark:bg-dark-surface-container" />;
+}
+
 function Row({
   label,
   tone = 'default',
   children,
 }: {
   label: string;
-  tone?: 'default' | 'error';
+  tone?: 'default' | 'error' | 'muted';
   children?: ReactNode;
 }) {
   return (

@@ -1,8 +1,10 @@
 import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { clearOutbox } from '@/features/messages/outbox';
+import { clearSeen } from '@/features/messages/seen';
 import { supabase } from '@/lib/supabase';
 
 import { getMyProfile, type Profile } from './api';
@@ -46,6 +48,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (event === 'SIGNED_OUT') {
         queryClient.clear();
         clearOutbox();
+        clearSeen();
+        // Photos stay private on a shared phone after signing out (AUTH-16).
+        void Image.clearMemoryCache();
+        void Image.clearDiskCache();
       }
     });
     return () => data.subscription.unsubscribe();

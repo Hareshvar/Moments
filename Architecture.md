@@ -180,6 +180,9 @@ Database functions:
 | `delete_message(id)` | Sender only. Marks the message deleted, clears its caption and paths, and returns the three paths so the app removes the files |
 | `chat_previews()` | The newest message in each of your chats, for the chats list |
 | `touch_last_active()` | Sets your `last_active_at` from the server clock when the app opens or returns to the front |
+| `mark_seen(message_ids)` | Marks photos as seen by you. Skips your own photos, texts, deleted photos and chats you're not in |
+| `unseen_count(chat_id)`, `unseen_counts()` | Unseen photos from others, for one chat or all of yours. Deleted photos don't count |
+| `viewer_photos(for_chat, unseen_only)` | The viewer's photos, newest first, with whether you've seen each one |
 
 Storage is one private bucket, `photos`, with paths `{chat_id}/{message_id}/{full|thumb|blur}.jpg`. Only chat members can upload or read, checked from the first folder name. Only the sender can delete a message's files.
 
@@ -242,6 +245,9 @@ The viewer (`/view`) is where a tap on the widget's photo lands. The widget's ca
 
 - Privacy rules apply to each photo separately, so a covered reply stays covered beside a clear photo.
 - The chat screen shows revealed and sent photos clearly. Unrevealed ones stay blurred and open in the viewer.
+- Tapping any photo in the chat opens the viewer at that photo, with the chat's recent photos to swipe through.
+- A clear photo from someone else also counts as seen after about a second on screen in the chat, so reading the chat clears the unread dot.
+- A reply can't point to a deleted photo. If the original is deleted before the reply is saved, the photo is sent on its own.
 
 ## 8. Widget
 

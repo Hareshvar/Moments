@@ -362,6 +362,85 @@ select pg_temp.expect(
    from public.messages where id = current_setting('test.msg1')::uuid),
   'DEL-01 B sees the photo as deleted, with no caption or path');
 
+-- Seen state and the viewer (Phase 4) ---------------------------------------------
+-- B sends A two photos, then deletes the second.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select set_config('test.m4', '10000000-0000-4000-8000-000000000004', true);
+select set_config('test.m5', '10000000-0000-4000-8000-000000000005', true);
+
+insert into public.messages (id, chat_id, sender_id, kind, photo_path, thumb_path, blur_path)
+select m::uuid, current_setting('test.chat_ab')::uuid, '00000000-0000-4000-8000-00000000000b', 'photo',
+  current_setting('test.chat_ab') || '/' || m || '/full.jpg',
+  current_setting('test.chat_ab') || '/' || m || '/thumb.jpg',
+  current_setting('test.chat_ab') || '/' || m || '/blur.jpg'
+from unnest(array[current_setting('test.m4'), current_setting('test.m5')]) m;
+
+select pg_temp.expect(public.unseen_count(current_setting('test.chat_ab')::uuid) = 0, 'VIEW-07 your own photos are never unseen');
+select pg_temp.expect(public.mark_seen(array[current_setting('test.m4')::uuid]) = 0, 'VIEW-07 your own photos are never marked');
+select pg_temp.expect(cardinality(public.delete_message(current_setting('test.m5')::uuid)) = 3, 'B deletes the second photo');
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(public.unseen_count(current_setting('test.chat_ab')::uuid) = 1, 'A has one unseen photo');
+select pg_temp.expect(
+  (select count(*) from public.viewer_photos(current_setting('test.chat_ab')::uuid, true)) = 1,
+  'DEL-06 the viewer skips the deleted photo');
+select pg_temp.expect(
+  (select unseen from public.unseen_counts() where chat_id = current_setting('test.chat_ab')::uuid) = 1,
+  'chats list sees one unseen photo');
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, photo_path, thumb_path, blur_path, reply_to)
+  values ('10000000-0000-4000-8000-000000000006', current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000a', 'photo',
+    current_setting('test.chat_ab') || '/10000000-0000-4000-8000-000000000006/full.jpg',
+    current_setting('test.chat_ab') || '/10000000-0000-4000-8000-000000000006/thumb.jpg',
+    current_setting('test.chat_ab') || '/10000000-0000-4000-8000-000000000006/blur.jpg',
+    current_setting('test.m5')::uuid);
+  raise exception 'FAILED: replied to a deleted photo';
+exception when check_violation then raise notice 'ok: REP-02 cannot reply to a deleted photo';
+end $$;
+
+-- A stranger can't see or mark anything in chat_ab.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect(public.mark_seen(array[current_setting('test.m4')::uuid]) = 0, 'stranger cannot mark a photo seen');
+select pg_temp.expect(
+  (select count(*) from public.viewer_photos(current_setting('test.chat_ab')::uuid)) = 0,
+  'SEC-01 stranger gets no viewer photos');
+select pg_temp.expect(public.unseen_count(current_setting('test.chat_ab')::uuid) = 0, 'stranger has no unseen count');
+
+do $$ begin
+  insert into public.message_views (message_id, user_id, chat_id)
+  values (current_setting('test.m4')::uuid, '00000000-0000-4000-8000-00000000000c', current_setting('test.chat_ab')::uuid);
+  raise exception 'FAILED: wrote a seen row directly';
+exception when insufficient_privilege then raise notice 'ok: seen rows are only written by mark_seen';
+end $$;
+
+-- A sees the photo.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(public.mark_seen(array[current_setting('test.m4')::uuid]) = 1, 'A marks the photo seen');
+select pg_temp.expect(public.mark_seen(array[current_setting('test.m4')::uuid]) = 0, 'marking twice is harmless');
+select pg_temp.expect(public.unseen_count(current_setting('test.chat_ab')::uuid) = 0, 'VIEW-08 nothing unseen after seeing it');
+select pg_temp.expect(
+  (select seen from public.viewer_photos(current_setting('test.chat_ab')::uuid) where id = current_setting('test.m4')::uuid),
+  'the viewer knows it was seen');
+
+-- Privacy is your own setting (PRIV-06, SEC-06). B starts with it off.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+update public.chat_members set privacy_mode = false
+where chat_id = current_setting('test.chat_ab')::uuid;
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+update public.chat_members set privacy_mode = true
+where chat_id = current_setting('test.chat_ab')::uuid;
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect(
+  (select privacy_mode from public.chat_members
+   where chat_id = current_setting('test.chat_ab')::uuid and user_id = '00000000-0000-4000-8000-00000000000a'),
+  'A turned privacy on for themselves');
+select pg_temp.expect(
+  not (select privacy_mode from public.chat_members
+   where chat_id = current_setting('test.chat_ab')::uuid and user_id = '00000000-0000-4000-8000-00000000000b'),
+  'PRIV-06 B''s own setting is unchanged');
+
 select 'all access checks passed' as result;
 
 rollback;

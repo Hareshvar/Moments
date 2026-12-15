@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarClearance } from '@/components/TabBar';
 import { Avatar, Badge, Button, Card, Icon, StateView, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useChatPreviews, useChats } from '@/features/chats/api';
+import { useChatPreviews, useChats, useUnseenCounts } from '@/features/chats/api';
 import { ChatRow } from '@/features/chats/ChatRow';
 import { personName, useIncomingRequests, type IncomingRequest } from '@/features/connections/api';
 import { isNetworkError } from '@/lib/errors';
@@ -20,6 +20,7 @@ export default function Chats() {
   const clearance = useTabBarClearance();
   const chats = useChats(userId);
   const previews = useChatPreviews(userId);
+  const unseen = useUnseenCounts(userId);
   const requests = useIncomingRequests(userId);
   const requestCount = requests.data?.length ?? 0;
 
@@ -27,6 +28,7 @@ export default function Chats() {
   const refresh = () => {
     chats.refetch();
     previews.refetch();
+    unseen.refetch();
     requests.refetch();
   };
 
@@ -62,6 +64,7 @@ export default function Chats() {
               <ChatRow
                 chat={item}
                 preview={previews.data?.get(item.id) ?? null}
+                unread={(unseen.data?.get(item.id) ?? 0) > 0}
                 myId={userId}
                 onPress={() => router.push(`/chat/${item.id}` as Href)}
               />

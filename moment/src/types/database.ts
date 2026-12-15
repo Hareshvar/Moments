@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "17.1"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       chat_members: {
@@ -162,6 +187,50 @@ export type Database = {
           {
             foreignKeyName: "invites_used_by_fkey"
             columns: ["used_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_views: {
+        Row: {
+          chat_id: string
+          message_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: string
+          message_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: string
+          message_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_views_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_views_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_views_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -327,6 +396,7 @@ export type Database = {
         }[]
       }
       is_member: { Args: { chat_id: string }; Returns: boolean }
+      mark_seen: { Args: { message_ids: string[] }; Returns: number }
       redeem_invite: { Args: { code: string }; Returns: string }
       respond_to_request: {
         Args: { accept: boolean; request_id: string }
@@ -340,8 +410,34 @@ export type Database = {
         }[]
       }
       shares_chat_with: { Args: { other: string }; Returns: boolean }
-      touch_last_active: { Args: Record<PropertyKey, never>; Returns: undefined }
+      touch_last_active: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      unseen_count: { Args: { chat_id: string }; Returns: number }
+      unseen_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          chat_id: string
+          unseen: number
+        }[]
+      }
       username_available: { Args: { name: string }; Returns: boolean }
+      viewer_photos: {
+        Args: { for_chat: string; unseen_only?: boolean }
+        Returns: {
+          blur_path: string
+          body: string
+          chat_id: string
+          created_at: string
+          id: string
+          photo_path: string
+          reply_to: string
+          seen: boolean
+          sender_id: string
+          thumb_path: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
@@ -470,6 +566,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {},
   },
