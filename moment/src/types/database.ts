@@ -168,6 +168,74 @@ export type Database = {
           },
         ]
       }
+      messages: {
+        Row: {
+          blur_path: string | null
+          body: string | null
+          chat_id: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+          kind: string
+          photo_path: string | null
+          reply_to: string | null
+          send_ms: number | null
+          sender_id: string
+          thumb_path: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          blur_path?: string | null
+          body?: string | null
+          chat_id: string
+          created_at?: string
+          deleted_at?: string | null
+          id: string
+          kind: string
+          photo_path?: string | null
+          reply_to?: string | null
+          send_ms?: number | null
+          sender_id: string
+          thumb_path?: string | null
+        }
+        Update: {
+          blur_path?: string | null
+          body?: string | null
+          chat_id?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+          kind?: string
+          photo_path?: string | null
+          reply_to?: string | null
+          send_ms?: number | null
+          sender_id?: string
+          thumb_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_chat_id_fkey"
+            columns: ["chat_id"]
+            isOneToOne: false
+            referencedRelation: "chats"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_reply_to_fkey"
+            columns: ["reply_to"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -215,7 +283,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_read_photo: { Args: { name: string }; Returns: boolean }
+      can_upload_photo: { Args: { name: string }; Returns: boolean }
+      chat_previews: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          body: string
+          chat_id: string
+          created_at: string
+          deleted: boolean
+          kind: string
+          message_id: string
+          sender_id: string
+          thumb_path: string
+        }[]
+      }
       create_invite: { Args: Record<PropertyKey, never>; Returns: string }
+      delete_message: { Args: { message_id: string }; Returns: string[] }
       direct_key_for: { Args: { a: string; b: string }; Returns: string }
       ensure_direct_chat: { Args: { a: string; b: string }; Returns: string }
       find_user: {
@@ -256,6 +340,7 @@ export type Database = {
         }[]
       }
       shares_chat_with: { Args: { other: string }; Returns: boolean }
+      touch_last_active: { Args: Record<PropertyKey, never>; Returns: undefined }
       username_available: { Args: { name: string }; Returns: boolean }
     }
     Enums: {

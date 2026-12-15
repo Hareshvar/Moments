@@ -13,6 +13,8 @@ import '@/lib/query-focus';
 import { AppFrame } from '@/components/ui';
 import { AuthErrorOverlay, useAuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { usePresence } from '@/features/auth/presence';
+import { bindOutbox } from '@/features/messages/outbox';
 import { useMomentFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 import { useScheme } from '@/theme/use-scheme';
@@ -22,9 +24,13 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { loaded, error } = useMomentFonts();
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } }),
-  );
+  const [queryClient] = useState(() => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
+    });
+    bindOutbox(client);
+    return client;
+  });
 
   // On a font error, carry on with system fonts rather than leaving the splash up.
   if (!loaded && !error) return null;
@@ -47,8 +53,9 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const scheme = useScheme();
-  const { status } = useAuth();
+  const { status, session } = useAuth();
   useAuthGate();
+  usePresence(status === 'ready' ? session?.user.id : undefined);
   useWebColorScheme();
 
   // Keep the splash up until fonts and the stored session are both ready.

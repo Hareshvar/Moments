@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { clearOutbox } from '@/features/messages/outbox';
 import { supabase } from '@/lib/supabase';
 
 import { getMyProfile, type Profile } from './api';
@@ -42,7 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       setSessionLoaded(true);
-      if (event === 'SIGNED_OUT') queryClient.clear();
+      if (event === 'SIGNED_OUT') {
+        queryClient.clear();
+        clearOutbox();
+      }
     });
     return () => data.subscription.unsubscribe();
   }, [queryClient]);

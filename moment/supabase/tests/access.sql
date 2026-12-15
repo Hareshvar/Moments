@@ -136,10 +136,13 @@ do $$ begin
 exception when no_data_found then raise notice 'ok: stranger cannot answer someone else''s request';
 end $$;
 
-update public.profiles set widget_chat_id = current_setting('test.chat_ab')::uuid
-where id = '00000000-0000-4000-8000-00000000000c';
-select pg_temp.expect(false, 'stranger pointed their widget at someone else''s chat')
-where (select widget_chat_id from public.profiles where id = '00000000-0000-4000-8000-00000000000c') is not null;
+-- The update rule's check refuses it outright, rather than changing nothing.
+do $$ begin
+  update public.profiles set widget_chat_id = current_setting('test.chat_ab')::uuid
+  where id = '00000000-0000-4000-8000-00000000000c';
+  raise exception 'FAILED: stranger pointed their widget at someone else''s chat';
+exception when insufficient_privilege then raise notice 'ok: stranger cannot point their widget at someone else''s chat';
+end $$;
 
 -- Declines are silent and wait 24 hours (CONN-07) ----------------------------
 select pg_temp.expect((select relation from public.send_request('zztest_a')) = 'requested', 'C asks A');
@@ -209,6 +212,155 @@ select pg_temp.expect((select count(*) from public.chats) = 1, 'CONN-06 one chat
 select pg_temp.expect(
   (select count(*) from public.connection_requests where status = 'pending') = 0,
   'CONN-06 both requests are answered');
+
+-- Messages (Phase 3) ------------------------------------------------------------
+-- A and B share chat_ab. C is connected to B and E, but not to A.
+select set_config('test.msg1', '10000000-0000-4000-8000-000000000001', true);
+select set_config('test.photo_dir',
+  current_setting('test.chat_ab') || '/' || current_setting('test.msg1') || '/', true);
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+
+-- Upload first, as the app does. These are rows only; the files themselves live outside Postgres.
+insert into storage.objects (bucket_id, name, owner_id)
+select 'photos', current_setting('test.photo_dir') || f, '00000000-0000-4000-8000-00000000000a'
+from unnest(array['full.jpg', 'thumb.jpg', 'blur.jpg']) f;
+select pg_temp.expect(true, 'A uploads three images to their chat');
+
+insert into public.messages (id, chat_id, sender_id, kind, body, photo_path, thumb_path, blur_path, send_ms)
+values (
+  current_setting('test.msg1')::uuid, current_setting('test.chat_ab')::uuid,
+  '00000000-0000-4000-8000-00000000000a', 'photo', 'miss you',
+  current_setting('test.photo_dir') || 'full.jpg',
+  current_setting('test.photo_dir') || 'thumb.jpg',
+  current_setting('test.photo_dir') || 'blur.jpg', 4200);
+select pg_temp.expect(true, 'A sends a photo');
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body)
+  values (current_setting('test.msg1')::uuid, current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000a', 'text', 'again');
+  raise exception 'FAILED: the same message id was saved twice';
+exception when unique_violation then raise notice 'ok: SEND-04 a retry with the same id makes no second row';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body)
+  values (gen_random_uuid(), current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000b', 'text', 'pretending to be B');
+  raise exception 'FAILED: A posted as B';
+exception when insufficient_privilege then raise notice 'ok: cannot post as someone else';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body, created_at)
+  values (gen_random_uuid(), current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000a', 'text', 'from the past', now() - interval '1 year');
+  raise exception 'FAILED: the app chose a message time';
+exception when insufficient_privilege then raise notice 'ok: SEND-08 message time comes from the server';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, photo_path, thumb_path, blur_path)
+  values ('10000000-0000-4000-8000-000000000002', current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000a', 'photo',
+    current_setting('test.chat_bc') || '/x/full.jpg', current_setting('test.chat_bc') || '/x/thumb.jpg',
+    current_setting('test.chat_bc') || '/x/blur.jpg');
+  raise exception 'FAILED: a photo pointed at another chat''s files';
+exception when check_violation then raise notice 'ok: a photo can only use its own folder';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body)
+  values (gen_random_uuid(), current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000a', 'text', '   ');
+  raise exception 'FAILED: a blank text was saved';
+exception when check_violation then raise notice 'ok: CHAT-02 blank text refused';
+end $$;
+
+insert into public.messages (id, chat_id, sender_id, kind, body)
+values ('10000000-0000-4000-8000-000000000003', current_setting('test.chat_ab')::uuid,
+  '00000000-0000-4000-8000-00000000000a', 'text', 'a text');
+select pg_temp.expect(
+  (select last_activity_at from public.chats where id = current_setting('test.chat_ab')::uuid)
+    = (select created_at from public.messages where id = '10000000-0000-4000-8000-000000000003'),
+  'a new message moves the chat up');
+
+-- B, the partner, sees everything.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.messages where chat_id = current_setting('test.chat_ab')::uuid) = 2,
+  'B reads both messages');
+select pg_temp.expect(
+  (select count(*) from storage.objects where name like current_setting('test.photo_dir') || '%') = 3,
+  'B can read the photo files');
+select pg_temp.expect(
+  (select body from public.chat_previews() where chat_id = current_setting('test.chat_ab')::uuid) = 'a text',
+  'chat preview shows the newest message');
+
+do $$ begin
+  perform public.delete_message(current_setting('test.msg1')::uuid);
+  raise exception 'FAILED: B deleted A''s photo';
+exception when no_data_found then raise notice 'ok: DEL-02 B cannot delete A''s photo';
+end $$;
+
+do $$ begin
+  update public.messages set body = 'changed' where id = current_setting('test.msg1')::uuid;
+  raise exception 'FAILED: B edited A''s message';
+exception when insufficient_privilege then raise notice 'ok: messages cannot be edited directly';
+end $$;
+
+-- C, a stranger to chat_ab, sees and touches nothing (SEC-01, SEC-02).
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000c');
+select pg_temp.expect(
+  (select count(*) from public.messages where chat_id = current_setting('test.chat_ab')::uuid) = 0,
+  'SEC-01 stranger reads no messages');
+select pg_temp.expect(
+  (select count(*) from public.chat_previews() where chat_id = current_setting('test.chat_ab')::uuid) = 0,
+  'SEC-01 stranger gets no preview');
+select pg_temp.expect(
+  (select count(*) from storage.objects where name = current_setting('test.photo_dir') || 'full.jpg') = 0,
+  'SEC-02 stranger cannot read a photo even with its exact path');
+select pg_temp.expect(not public.can_read_photo('not-a-uuid/x/full.jpg'), 'a malformed path is refused, not an error');
+
+do $$ begin
+  insert into storage.objects (bucket_id, name, owner_id)
+  values ('photos', current_setting('test.chat_ab') || '/10000000-0000-4000-8000-000000000009/full.jpg',
+    '00000000-0000-4000-8000-00000000000c');
+  raise exception 'FAILED: stranger uploaded into another chat';
+exception when insufficient_privilege then raise notice 'ok: stranger cannot upload into another chat';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body)
+  values (gen_random_uuid(), current_setting('test.chat_ab')::uuid,
+    '00000000-0000-4000-8000-00000000000c', 'text', 'hi');
+  raise exception 'FAILED: stranger posted into another chat';
+exception when insufficient_privilege then raise notice 'ok: stranger cannot post into another chat';
+end $$;
+
+do $$ begin
+  insert into public.messages (id, chat_id, sender_id, kind, body, reply_to)
+  values (gen_random_uuid(), current_setting('test.chat_bc')::uuid,
+    '00000000-0000-4000-8000-00000000000c', 'text', 'reply across chats', current_setting('test.msg1')::uuid);
+  raise exception 'FAILED: a reply pointed into another chat';
+exception when check_violation then raise notice 'ok: a reply must be in the same chat';
+end $$;
+
+-- A deletes the photo (DEL-01).
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(
+  cardinality(public.delete_message(current_setting('test.msg1')::uuid)) = 3,
+  'DEL-01 deleting returns the three files to remove');
+select pg_temp.expect(
+  cardinality(public.delete_message(current_setting('test.msg1')::uuid)) = 0,
+  'deleting twice is harmless');
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect(
+  (select deleted_at is not null and body is null and photo_path is null
+   from public.messages where id = current_setting('test.msg1')::uuid),
+  'DEL-01 B sees the photo as deleted, with no caption or path');
 
 select 'all access checks passed' as result;
 

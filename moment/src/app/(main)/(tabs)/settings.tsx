@@ -9,6 +9,8 @@ import { Avatar, Button, Glass, Icon, PressableScale, Text } from '@/components/
 import { setHideFromSearch, signOut } from '@/features/auth/api';
 import { profileQueryKey, useAuth } from '@/features/auth/AuthProvider';
 import { personName } from '@/features/connections/api';
+import { hasPendingSends } from '@/features/messages/outbox';
+import { confirmAsync } from '@/lib/confirm';
 import { isNetworkError } from '@/lib/errors';
 import { devKitEnabled } from '@/lib/flags';
 import { maxContentWidth } from '@/theme/tokens';
@@ -86,7 +88,7 @@ export default function Settings() {
         <Section title="Account">
           <PressableScale
             scaleTo={0.99}
-            onPress={() => signOut().catch(() => {})}
+            onPress={() => void confirmSignOut()}
             accessibilityRole="button"
             accessibilityLabel="Sign out"
           >
@@ -102,6 +104,20 @@ export default function Settings() {
       </View>
     </ScrollView>
   );
+}
+
+/** Asks first if a moment is still on its way, because signing out drops it (AUTH-15). */
+async function confirmSignOut(): Promise<void> {
+  if (hasPendingSends()) {
+    const ok = await confirmAsync({
+      title: 'a moment is still sending. sign out anyway?',
+      confirmLabel: 'Sign out',
+      cancelLabel: 'Stay',
+      destructive: true,
+    });
+    if (!ok) return;
+  }
+  await signOut().catch(() => {});
 }
 
 function Section({

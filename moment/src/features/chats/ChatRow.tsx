@@ -3,18 +3,48 @@ import { View } from 'react-native';
 
 import { Avatar, Badge, Card, Text } from '@/components/ui';
 import { personName } from '@/features/connections/api';
+import { useSignedUrl } from '@/features/photos/signed-urls';
 import { shortTime } from '@/lib/time';
 
-import { chatTitle, type ChatSummary } from './api';
+import { chatTitle, type ChatPreview, type ChatSummary } from './api';
 
 export type ChatRowProps = {
   chat: ChatSummary;
   onPress: () => void;
   /** Lilac dot, bold name and full-colour text. Phase 4 fills this from unseen photos. */
   unread?: boolean;
-  /** Latest moment: a 24 pt thumbnail and its caption. Phase 3 fills this. */
-  preview?: { thumbUri: string | null; text: string | null } | null;
+  /** Newest message: a 24 pt thumbnail and its caption, or the text. */
+  preview?: ChatPreview | null;
+  /** Your user id, to word your own last message. */
+  myId?: string;
 };
+
+/** The line under the name. */
+function previewLine(preview: ChatPreview | null | undefined, myId: string | undefined): string {
+  if (!preview) return 'no moments yet, send the first one';
+  const mine = preview.senderId === myId;
+  if (preview.deleted) return preview.kind === 'photo' ? 'moment deleted' : 'message deleted';
+  if (preview.kind === 'text') return mine ? `you: ${preview.text ?? ''}` : (preview.text ?? '');
+  if (preview.text) return preview.text;
+  return mine ? 'you sent a moment' : 'sent a moment';
+}
+
+function PreviewThumb({ path }: { path: string }) {
+  const { url } = useSignedUrl(path);
+  return (
+    <View className="h-6 w-6 overflow-hidden rounded-sm bg-light-surface-container dark:bg-dark-surface-container">
+      {url ? (
+        <Image
+          source={{ uri: url }}
+          contentFit="cover"
+          transition={150}
+          accessible={false}
+          style={{ width: 24, height: 24 }}
+        />
+      ) : null}
+    </View>
+  );
+}
 
 /** Group avatar: two 32 pt avatars, stacked corner to corner, as in `chats_list`. */
 function StackedAvatars({ chat }: { chat: ChatSummary }) {
@@ -37,16 +67,18 @@ function StackedAvatars({ chat }: { chat: ChatSummary }) {
 }
 
 /** One `card-interactive` row in the chats list. */
-export function ChatRow({ chat, onPress, unread = false, preview }: ChatRowProps) {
+export function ChatRow({ chat, onPress, unread = false, preview, myId }: ChatRowProps) {
   const title = chatTitle(chat);
   const time = shortTime(chat.lastActivityAt);
-  const previewText = preview?.text ?? null;
+  const line = previewLine(preview, myId);
 
   return (
     <Card
       variant="interactive"
       onPress={onPress}
-      accessibilityLabel={[title, unread ? 'unread moment' : null, time].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, unread ? 'unread moment' : null, line, time]
+        .filter(Boolean)
+        .join(', ')}
       accessibilityHint="Opens the chat"
     >
       {chat.type === 'group' ? <StackedAvatars chat={chat} /> : <Avatar name={title} size={52} />}
@@ -73,14 +105,7 @@ export function ChatRow({ chat, onPress, unread = false, preview }: ChatRowProps
         </View>
 
         <View className="mt-xs flex-row items-center gap-sm">
-          {preview?.thumbUri ? (
-            <Image
-              source={{ uri: preview.thumbUri }}
-              contentFit="cover"
-              accessible={false}
-              style={{ width: 24, height: 24, borderRadius: 8 }}
-            />
-          ) : null}
+          {preview?.thumbPath ? <PreviewThumb path={preview.thumbPath} /> : null}
           <Text
             variant="footnote"
             tone={unread ? 'default' : 'muted'}
@@ -88,7 +113,7 @@ export function ChatRow({ chat, onPress, unread = false, preview }: ChatRowProps
             numberOfLines={1}
             className="shrink"
           >
-            {preview ? (previewText ?? 'a moment') : 'no moments yet, send the first one'}
+            {line}
           </Text>
         </View>
       </View>

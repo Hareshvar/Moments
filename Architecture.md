@@ -150,7 +150,7 @@ Screens stay thin. Data access lives in `src/features/<name>/api.ts`, so screens
 
 Rules enforced in the database:
 
-- `body` is at most 60 characters for a photo caption and 1,000 for a text.
+- `body` is at most 60 characters for a photo caption and 1,000 for a text. The app counts what people see, so an emoji is one; the database guard allows four code points per character, because one emoji can be several.
 - `reply_to` must point to a photo in the same chat.
 - A photo row must have all three image paths.
 - Index `messages (chat_id, created_at desc)`.
@@ -177,6 +177,9 @@ Database functions:
 | `redeem_invite(code)` | Same result, from an invite link |
 | `create_invite()`, `invite_preview(code)` | Makes a 16-character invite code valid for 7 days; shows who sent an invite before you connect |
 | `create_widget_token()` | Revokes the old token and returns a new one, once |
+| `delete_message(id)` | Sender only. Marks the message deleted, clears its caption and paths, and returns the three paths so the app removes the files |
+| `chat_previews()` | The newest message in each of your chats, for the chats list |
+| `touch_last_active()` | Sets your `last_active_at` from the server clock when the app opens or returns to the front |
 
 Storage is one private bucket, `photos`, with paths `{chat_id}/{message_id}/{full|thumb|blur}.jpg`. Only chat members can upload or read, checked from the first folder name. Only the sender can delete a message's files.
 

@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarClearance } from '@/components/TabBar';
 import { Avatar, Badge, Button, Card, Icon, StateView, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { useChats } from '@/features/chats/api';
+import { useChatPreviews, useChats } from '@/features/chats/api';
 import { ChatRow } from '@/features/chats/ChatRow';
 import { personName, useIncomingRequests, type IncomingRequest } from '@/features/connections/api';
 import { isNetworkError } from '@/lib/errors';
@@ -19,12 +19,14 @@ export default function Chats() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const chats = useChats(userId);
+  const previews = useChatPreviews(userId);
   const requests = useIncomingRequests(userId);
   const requestCount = requests.data?.length ?? 0;
 
   const refreshing = chats.isRefetching && !chats.isPending;
   const refresh = () => {
     chats.refetch();
+    previews.refetch();
     requests.refetch();
   };
 
@@ -57,7 +59,12 @@ export default function Chats() {
             data={chats.data}
             keyExtractor={(c) => c.id}
             renderItem={({ item }) => (
-              <ChatRow chat={item} onPress={() => router.push(`/chat/${item.id}` as Href)} />
+              <ChatRow
+                chat={item}
+                preview={previews.data?.get(item.id) ?? null}
+                myId={userId}
+                onPress={() => router.push(`/chat/${item.id}` as Href)}
+              />
             )}
             ItemSeparatorComponent={() => <View className="h-md" />}
             ListHeaderComponent={
