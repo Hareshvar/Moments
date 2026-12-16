@@ -355,7 +355,7 @@ The clear photo loads only once revealing starts, so a covered photo isn't sitti
 Route `(main)/settings`, reached from the Profile tab. No Stitch screen yet, so follow `Moment_Design.md` 5.8 as an iOS grouped list:
 
 - Profile: avatar and @username
-- Privacy: privacy mode for this chat (off by default), hide me from search
+- Privacy: hide me from search. Privacy mode for a chat is set in that chat: tap the name at the top (changed in Phase 5, so it scales to many chats)
 - Reply layout: shown but locked to "one at a time" until Phase 7
 - Account: sign out
 

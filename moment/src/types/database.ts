@@ -347,6 +347,39 @@ export type Database = {
           },
         ]
       }
+      widget_tokens: {
+        Row: {
+          created_at: string
+          id: string
+          revoked_at: string | null
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "widget_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -368,6 +401,7 @@ export type Database = {
         }[]
       }
       create_invite: { Args: Record<PropertyKey, never>; Returns: string }
+      create_widget_token: { Args: Record<PropertyKey, never>; Returns: string }
       delete_message: { Args: { message_id: string }; Returns: string[] }
       direct_key_for: { Args: { a: string; b: string }; Returns: string }
       ensure_direct_chat: { Args: { a: string; b: string }; Returns: string }
@@ -384,6 +418,7 @@ export type Database = {
         }[]
       }
       has_pending_request_with: { Args: { other: string }; Returns: boolean }
+      has_widget_token: { Args: Record<PropertyKey, never>; Returns: boolean }
       invite_preview: {
         Args: { code: string }
         Returns: {
@@ -401,6 +436,10 @@ export type Database = {
       respond_to_request: {
         Args: { accept: boolean; request_id: string }
         Returns: string
+      }
+      revoke_widget_token: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       send_request: {
         Args: { name: string }

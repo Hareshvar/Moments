@@ -6,6 +6,7 @@ import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Button, Glass, Icon, PressableScale, StateView, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { chatTitle, useChat, type ChatSummary } from '@/features/chats/api';
+import { ChatSettingsSheet } from '@/features/chats/ChatSettingsSheet';
 import { personName } from '@/features/connections/api';
 import {
   compareNewestFirst,
@@ -114,6 +116,8 @@ export default function Chat() {
 
 function Header({ chat, onBack }: { chat: ChatSummary | null; onBack: () => void }) {
   const insets = useSafeAreaInsets();
+  const palette = usePalette();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const title = chat ? chatTitle(chat) : '';
   const other = chat?.type === 'direct' ? chat.others[0] : undefined;
   // Nothing at all if they haven't opened the app since you connected (CHAT-12).
@@ -137,27 +141,46 @@ function Header({ chat, onBack }: { chat: ChatSummary | null; onBack: () => void
           onPress={onBack}
         />
         {chat ? (
-          <View className="flex-1 flex-row items-center gap-sm">
+          // Tap the name for this chat's settings: privacy mode and the widget.
+          <Pressable
+            onPress={() => setSettingsOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={`${title}${chat.myPrivacy ? ', privacy mode on' : ''}`}
+            accessibilityHint="Opens privacy mode and widget settings for this chat"
+            className="min-h-[44px] flex-1 flex-row items-center gap-sm"
+          >
             <Avatar name={title} size={40} />
             <View className="min-w-0 flex-1">
-              <Text
-                variant="headline"
-                tone="none"
-                numberOfLines={1}
-                accessibilityRole="header"
-                className="text-light-on-background dark:text-dark-on-background"
-              >
-                {title}
-              </Text>
+              <View className="flex-row items-center gap-xs">
+                <Text
+                  variant="headline"
+                  tone="none"
+                  numberOfLines={1}
+                  accessibilityRole="header"
+                  className="shrink text-light-on-background dark:text-dark-on-background"
+                >
+                  {title}
+                </Text>
+                {chat.myPrivacy ? (
+                  <Icon name="lock" size={14} color={palette.onSurfaceMuted} />
+                ) : null}
+              </View>
               {active ? (
                 <Text variant="label-sm" tone="muted" numberOfLines={1}>
                   {active}
                 </Text>
               ) : null}
             </View>
-          </View>
+          </Pressable>
         ) : null}
       </View>
+      {chat ? (
+        <ChatSettingsSheet
+          chat={chat}
+          visible={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+        />
+      ) : null}
     </Glass>
   );
 }

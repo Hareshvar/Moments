@@ -494,5 +494,12 @@
       // and column/key alignment. Set to "null" to emit raw, unformatted SQL.
       // "format_options": "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}",
     }
+  },
+
+  // The widget has no login; it checks its own token (Architecture 8.1).
+  "functions": {
+    "widget-feed": {
+      "verify_jwt": false
+    }
   }
 }

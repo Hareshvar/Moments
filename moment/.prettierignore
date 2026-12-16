@@ -2,3 +2,4 @@ dist
 .expo
 node_modules
 src/types/database.ts
+src/features/widget/script-template.ts

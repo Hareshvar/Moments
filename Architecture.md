@@ -21,7 +21,7 @@ Moment is a home-screen photo widget for couples. This document says how to buil
 | Widget taps | Two tap areas: the photo opens the viewer, and a round camera button opens the camera. See section 8 for the prototype limits. |
 | Widget layout | Small: the latest photo. Medium: latest received on the left, your last sent on the right. |
 | App UI | The Stitch designs in `stitch_moment_ios_app_design/` are the visual source for the app and widget. See section 10. |
-| Privacy mode | Each person sets it for their own screen. Off by default. Moves to P0, with scratch to reveal. |
+| Privacy mode | Each person sets it for their own screen, per chat. Off by default. Moves to P0, with scratch to reveal. Set in the chat itself (tap the name at the top), not in Profile, so it stays easy to find with many chats. |
 | Blurred photos | Stay blurred on the widget after being revealed. |
 | Replies | A Reply button links two photos from P0. In the viewer and chat, each person picks a reply layout: **one at a time** (default, P0) or **side by side** (P1). The widget's layout is set by its size, not by this setting. |
 | Chats | One-to-one only in P0. Groups are P1. |
@@ -176,7 +176,8 @@ Database functions:
 | `respond_to_request(id, accept)` | Accepts and creates the chat and both memberships in one transaction |
 | `redeem_invite(code)` | Same result, from an invite link |
 | `create_invite()`, `invite_preview(code)` | Makes a 16-character invite code valid for 7 days; shows who sent an invite before you connect |
-| `create_widget_token()` | Revokes the old token and returns a new one, once |
+| `create_widget_token()` | Revokes the old token and returns a new one, once. Only the token's SHA-256 hash is stored |
+| `revoke_widget_token()`, `has_widget_token()` | "Reset widget", and whether a widget is set up |
 | `delete_message(id)` | Sender only. Marks the message deleted, clears its caption and paths, and returns the three paths so the app removes the files |
 | `chat_previews()` | The newest message in each of your chats, for the chats list |
 | `touch_last_active()` | Sets your `last_active_at` from the server clock when the app opens or returns to the front |
@@ -337,7 +338,7 @@ Scriptable draws light and dark. Tinted mode is applied by iOS, so the Stitch ti
 | Photo | `APP_URL/view` |
 | Camera button | `APP_URL/camera` |
 
-- `APP_URL` is the web address, or the Expo Go address during development.
+- `APP_URL` is the Vercel address. A script copied from inside Expo Go uses the Expo Go address instead (`exp://<laptop>:8081/--`), so taps open Expo Go for development and screen recordings; it only works while the dev server runs at that address. Copying from Safari switches it back.
 - The camera button's tap area is at least 44 pt, with a gap from the photo edge so it's easy to hit.
 - Set `refreshAfterDate` to 5 minutes. iOS may wait longer.
 - Download the images in the same run as the feed and show the saved files, because the image addresses expire after 10 minutes.
@@ -345,7 +346,11 @@ Scriptable draws light and dark. Tinted mode is applied by iOS, so the Stitch ti
 - Support small and medium sizes.
 - **Setup:** Settings has a "Copy widget script" button that fills in the token and addresses. The user pastes it into Scriptable and adds the widget.
 
-The Scriptable details here (separate tap areas, refresh, dark mode) come from general knowledge, not checked against its current documentation. Test them first in milestone 5.
+The Scriptable details here (separate tap areas, refresh, dark mode) come from general knowledge, not checked against its current documentation. `widget/spike.js` tests them on a real iPhone (Implementation 5.1).
+
+**How the script draws.** Scriptable stacks can't overlap, so the photos, scrims, frosted privacy layer, soft gradient and camera circle are drawn into one background image. Pills, badges, captions and the privacy lock are real stacks laid over it, and the same stacks carry the tap areas: on the medium widget, both halves open the viewer and a 44 pt area over the gap opens the camera. Colours for the drawn parts come from `Device.isUsingDarkAppearance()` when the widget refreshes. Nunito isn't available on iOS, so captions use the rounded system font.
+
+**Setup.** `widget/moment-widget.js` is the source. `npm run widget:build` turns it into `src/features/widget/script-template.ts`, which the app fills with the token, the feed address and the Vercel address when you tap "Copy widget script".
 
 ### 8.4 Known limits
 

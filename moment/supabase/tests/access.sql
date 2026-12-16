@@ -441,6 +441,38 @@ select pg_temp.expect(
    where chat_id = current_setting('test.chat_ab')::uuid and user_id = '00000000-0000-4000-8000-00000000000b'),
   'PRIV-06 B''s own setting is unchanged');
 
+-- Widget tokens (Phase 5) ---------------------------------------------------------
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select set_config('test.tok1', public.create_widget_token(), true);
+select pg_temp.expect(char_length(current_setting('test.tok1')) = 64, 'a widget token is 64 hex characters');
+select pg_temp.expect(public.has_widget_token(), 'A has a widget set up');
+select set_config('test.tok2', public.create_widget_token(), true);
+select pg_temp.expect(current_setting('test.tok1') <> current_setting('test.tok2'), 'each token is new');
+
+do $$ begin
+  perform count(*) from public.widget_tokens;
+  raise exception 'FAILED: the app could read widget tokens';
+exception when insufficient_privilege then raise notice 'ok: widget tokens are unreadable from the app';
+end $$;
+
+reset role;
+select pg_temp.expect(
+  (select count(*) from public.widget_tokens
+   where user_id = '00000000-0000-4000-8000-00000000000a' and revoked_at is null) = 1,
+  'TOK-02 a second copy revokes the first token');
+select pg_temp.expect(
+  not exists (select 1 from public.widget_tokens
+    where token_hash = encode(extensions.digest(current_setting('test.tok1'), 'sha256'), 'hex')
+      and revoked_at is null),
+  'TOK-02 the first token no longer works');
+select pg_temp.expect(
+  not exists (select 1 from public.widget_tokens where token_hash = current_setting('test.tok2')),
+  'only the hash is stored, never the token');
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select public.revoke_widget_token();
+select pg_temp.expect(not public.has_widget_token(), 'TOK-04 reset widget revokes the token');
+
 select 'all access checks passed' as result;
 
 rollback;
