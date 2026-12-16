@@ -221,3 +221,87 @@ export function useSetChatPrivacy(myId: string | undefined) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: chatsKeys.all }),
   });
 }
+
+// ---------------------------------------------------------------------------
+// Groups (Implementation 7c)
+// ---------------------------------------------------------------------------
+
+/** 3–6 people including you, so 2–5 others (GRP-01). */
+export const GROUP_MIN_OTHERS = 2;
+export const GROUP_MAX_OTHERS = 5;
+/** Group names are 1–30 characters (GRP-02). */
+export const GROUP_NAME_MAX = 30;
+
+/** Your connections: everyone you have a direct chat with, most recent first. */
+export function connectionsFrom(chats: ChatSummary[] | undefined): ChatMember[] {
+  return (chats ?? []).flatMap((c) => (c.type === 'direct' && c.others[0] ? [c.others[0]] : []));
+}
+
+export async function createGroup(name: string, memberIds: string[]): Promise<string> {
+  const { data, error } = await supabase.rpc('create_group', { name, member_ids: memberIds });
+  if (error) throw error;
+  return data;
+}
+
+export async function leaveGroup(chatId: string): Promise<void> {
+  const { error } = await supabase.rpc('leave_group', { chat_id: chatId });
+  if (error) throw error;
+}
+
+export function useCreateGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ name, memberIds }: { name: string; memberIds: string[] }) =>
+      createGroup(name, memberIds),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: chatsKeys.all }),
+  });
+}
+
+export function useLeaveGroup() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: leaveGroup,
+    onSuccess: (_r, chatId) => {
+      queryClient.setQueryData<ChatSummary[]>(chatsKeys.list, (old) =>
+        old?.filter((c) => c.id !== chatId),
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: chatsKeys.all });
+      // The widget may have moved to another chat.
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Reply layout (Implementation 7b)
+// ---------------------------------------------------------------------------
+
+export type ReplyLayout = ChatSummary['myReplyLayout'];
+
+/** How replies show in this chat, for you only. Never changes anyone else's (PAIR-05). */
+export async function setReplyLayout(chatId: string, myId: string, layout: ReplyLayout) {
+  const { error } = await supabase
+    .from('chat_members')
+    .update({ reply_layout: layout })
+    .eq('chat_id', chatId)
+    .eq('user_id', myId);
+  if (error) throw error;
+}
+
+export function useSetReplyLayout(myId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chatId, layout }: { chatId: string; layout: ReplyLayout }) =>
+      setReplyLayout(chatId, myId as string, layout),
+    onMutate: ({ chatId, layout }) => {
+      const patch = (c: ChatSummary) => (c.id === chatId ? { ...c, myReplyLayout: layout } : c);
+      queryClient.setQueryData<ChatSummary[]>(chatsKeys.list, (old) => old?.map(patch));
+      queryClient.setQueryData<ChatSummary | null>(chatsKeys.one(chatId), (old) =>
+        old ? patch(old) : old,
+      );
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: chatsKeys.all }),
+  });
+}

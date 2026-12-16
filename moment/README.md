@@ -37,6 +37,23 @@ Send speed after a week of use, median camera-open to saved (Implementation 6.2,
 npx supabase db query --remote -f supabase/queries/send-speed.sql
 ```
 
+Side-by-side pairing and web push encryption:
+
+```bash
+npm run test:pairs
+npm run test:push
+```
+
+## Notifications (web push)
+
+```bash
+node scripts/make-vapid-keys.mjs <file outside the repo> https://your-app.vercel.app
+npx supabase secrets set --env-file <that file>            # private key: Supabase only
+npx supabase functions deploy notify --use-api
+```
+
+Put the printed public key in `.env` and in Vercel as `EXPO_PUBLIC_VAPID_PUBLIC_KEY`, then redeploy the web app. Notifications work in the web app added to the iPhone Home Screen (Settings → Notifications).
+
 ## Widget and icons
 
 ```bash

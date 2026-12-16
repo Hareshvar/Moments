@@ -5,11 +5,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionRow, Divider, Row, Section } from '@/components/SettingsList';
 import { useTabBarClearance } from '@/components/TabBar';
-import { Avatar, Button, Icon, Text } from '@/components/ui';
+import { Avatar, Button, Text } from '@/components/ui';
 import { setHideFromSearch, signOut } from '@/features/auth/api';
 import { profileQueryKey, useAuth } from '@/features/auth/AuthProvider';
 import { personName } from '@/features/connections/api';
 import { hasPendingSends } from '@/features/messages/outbox';
+import { forgetPushOnSignOut } from '@/features/notifications/push';
+import { NotificationsSection } from '@/features/notifications/NotificationsSection';
 import { WidgetSection } from '@/features/widget/WidgetSection';
 import { confirmAsync } from '@/lib/confirm';
 import { isNetworkError } from '@/lib/errors';
@@ -19,8 +21,8 @@ import { usePalette } from '@/theme/use-scheme';
 
 /**
  * Profile tab. No Stitch screen yet: an iOS grouped list after `Moment_Design.md` 5.8.
- * Profile, widget, search visibility, reply layout (locked until Phase 7) and sign out.
- * Privacy mode is per chat, so it lives in each chat (tap the name at the top). The
+ * Profile, widget, notifications, search visibility and sign out. Privacy mode and
+ * reply layout are per chat, so they live in each chat (tap the name at the top). The
  * username has no edit option in P0 (USER-10).
  */
 export default function Settings() {
@@ -68,6 +70,8 @@ export default function Settings() {
 
         <WidgetSection />
 
+        <NotificationsSection />
+
         <Section
           title="Privacy"
           footer={
@@ -75,7 +79,7 @@ export default function Settings() {
               ? isNetworkError(hide.error)
                 ? "you're offline. try again in a moment"
                 : "couldn't save that. try again"
-              : 'people can still connect with your invite link. to blur photos from someone, open your chat and tap their name at the top'
+              : 'people can still connect with your invite link. privacy mode and how replies show are set in each chat: tap the name at the top'
           }
           footerTone={hide.isError ? 'error' : 'muted'}
         >
@@ -88,21 +92,6 @@ export default function Settings() {
               accessibilityLabel="Hide me from search"
             />
           </Row>
-        </Section>
-
-        <Section title="Replies" footer="side by side is coming soon">
-          {/* Locked to one at a time until Phase 7 (Implementation 4.5). */}
-          <View
-            accessible
-            accessibilityLabel="Reply layout: one at a time. Side by side is coming soon"
-          >
-            <Row label="reply layout">
-              <View className="flex-row items-center gap-xs">
-                <Text tone="muted">one at a time</Text>
-                <Icon name="lock-outline" size={16} color={palette.onSurfaceMuted} />
-              </View>
-            </Row>
-          </View>
         </Section>
 
         <Section
@@ -160,5 +149,7 @@ async function confirmSignOut(): Promise<void> {
     });
     if (!ok) return;
   }
+  // This browser stops getting this account's notifications.
+  await forgetPushOnSignOut();
   await signOut().catch(() => {});
 }

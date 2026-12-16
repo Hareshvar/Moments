@@ -337,7 +337,7 @@ Security is basic by decision (Architecture 1), but these keep private photos pr
 | GRP-02 | Empty or very long group name | Required; 30 characters at most | 7 | Should |
 | GRP-03 | Widget shows a group | `received` is the latest photo from anyone else; the pill names the sender | 7 | Must |
 | GRP-04 | Unseen count in a group | Counts photos from everyone else | 7 | Should |
-| GRP-05 | Leaving or removing members | Decided when building Phase 7c (section 21) | 7 | — |
+| GRP-05 | Leaving or removing members | Anyone can leave from the chat's settings; their photos stay; nobody can remove someone else in P1 | 7 | Should |
 
 ---
 
@@ -363,4 +363,4 @@ These were agreed and added to `Architecture.md` (section 2 and the sections nam
 | What does "+N" count? | The total unseen, so 2 unseen shows "+2" |
 | Removing a connection or blocking | Not in P0; add both before inviting anyone beyond the two of you |
 | Keeping failed sends after the app closes | Not in P0; revisit if it happens in a week of real use |
-| Leaving a group | Decided when building Phase 7c |
+| Leaving a group | Anyone can leave; photos stay; the last person out removes the group. No removing others in P1 |

@@ -42,6 +42,9 @@ Primary users: couples aged 22–30 in India, both on iPhone, apart for most of 
 | Privacy | Per-chat blur. Scratch to reveal uses an SVG mask on iPhone and a canvas on the web, and the clear photo isn't downloaded until you start rubbing |
 | Widget | Small and medium home-screen widgets (Scriptable), with a "new"/"+N" badge, separate tap areas for photo and camera, an offline cache and a revocable key |
 | Offline | Saved chats open without a connection; sends wait and retry on their own; one photo never posts twice |
+| Groups | Close-friends groups of 3–6 from your connections; the widget shows the latest photo from anyone |
+| Replies | Per chat: one at a time, or side by side as a "moment pair" |
+| Notifications | Web push on the Home Screen web app: "New moment from @name", never the photo |
 
 ## How it works
 
@@ -101,7 +104,7 @@ The project ran from a PRD to an architecture, an edge-case list and a phased im
 | 4 | Viewer, replies, privacy mode, scratch to reveal |
 | 5 | Widget feed and home-screen widget |
 | 6 | States, speed, accessibility, web finish, this README |
-| 7 (next) | Web notifications, side-by-side replies, close-friends groups |
+| 7 | Web notifications, side-by-side replies, close-friends groups |
 
 ## Decisions worth noting
 

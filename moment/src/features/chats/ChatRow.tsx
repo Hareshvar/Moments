@@ -46,21 +46,27 @@ function PreviewThumb({ path }: { path: string }) {
   );
 }
 
-/** Group avatar: two 32 pt avatars, stacked corner to corner, as in `chats_list`. */
-function StackedAvatars({ chat }: { chat: ChatSummary }) {
+/**
+ * A chat's picture: the person, or for a group two avatars stacked corner to corner, as
+ * in `chats_list`. 52 pt in the list, 40 pt in the chat header.
+ */
+export function ChatAvatar({ chat, size = 52 }: { chat: ChatSummary; size?: number }) {
+  if (chat.type !== 'group') return <Avatar name={chatTitle(chat)} size={size} />;
   const [first, second] = chat.others;
+  const small = Math.round(size * 0.62);
   return (
     <View
-      className="relative h-[52px] w-[52px] shrink-0"
+      className="relative shrink-0"
+      style={{ width: size, height: size }}
       accessible
       accessibilityRole="image"
       accessibilityLabel={`${chatTitle(chat)} group`}
     >
       <View className="absolute left-0 top-0">
-        <Avatar name={first ? personName(first) : '?'} size={32} ring />
+        <Avatar name={first ? personName(first) : '?'} size={small} ring />
       </View>
       <View className="absolute bottom-0 right-0">
-        <Avatar name={second ? personName(second) : '?'} size={32} ring />
+        <Avatar name={second ? personName(second) : '?'} size={small} ring />
       </View>
     </View>
   );
@@ -81,7 +87,7 @@ export function ChatRow({ chat, onPress, unread = false, preview, myId }: ChatRo
         .join(', ')}
       accessibilityHint="Opens the chat"
     >
-      {chat.type === 'group' ? <StackedAvatars chat={chat} /> : <Avatar name={title} size={52} />}
+      <ChatAvatar chat={chat} size={52} />
 
       <View className="min-w-0 flex-1">
         <View className="flex-row items-center justify-between gap-sm">

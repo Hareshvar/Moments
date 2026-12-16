@@ -23,7 +23,7 @@ Moment is a home-screen photo widget for couples. This document says how to buil
 | App UI | The Stitch designs in `stitch_moment_ios_app_design/` are the visual source for the app and widget. See section 10. |
 | Privacy mode | Each person sets it for their own screen, per chat. Off by default. Moves to P0, with scratch to reveal. Set in the chat itself (tap the name at the top), not in Profile, so it stays easy to find with many chats. |
 | Blurred photos | Stay blurred on the widget after being revealed. |
-| Replies | A Reply button links two photos from P0. In the viewer and chat, each person picks a reply layout: **one at a time** (default, P0) or **side by side** (P1). The widget's layout is set by its size, not by this setting. |
+| Replies | A Reply button links two photos from P0. In the viewer and chat, each person picks a reply layout per chat, in that chat's settings: **one at a time** (default, P0) or **side by side** (P1). The widget's layout is set by its size, not by this setting. |
 | Chats | One-to-one only in P0. Groups are P1. |
 | New photo cue | Lilac badge on both widget sizes until the photo is seen: "new" for one unseen photo, "+N" when several are waiting. No timed animation. The small widget's badge is added to the Stitch design. |
 | History | Photos stay in the chat. The widget shows only the latest. The sender can delete; deleting also removes the photo's files from storage. |
@@ -184,6 +184,9 @@ Database functions:
 | `mark_seen(message_ids)` | Marks photos as seen by you. Skips your own photos, texts, deleted photos and chats you're not in |
 | `unseen_count(chat_id)`, `unseen_counts()` | Unseen photos from others, for one chat or all of yours. Deleted photos don't count |
 | `viewer_photos(for_chat, unseen_only)` | The viewer's photos, newest first, with whether you've seen each one |
+| `create_group(name, member_ids)` | Makes a group of you and 2–5 of your connections (3–6 people) in one step |
+| `leave_group(chat_id)` | Leaves a group. Your photos stay; the widget moves off it; the last person out removes it. Nobody can remove someone else in P1 |
+| `save_push_subscription(...)`, `delete_push_subscription(endpoint)` | Files this browser's push subscription under you, or removes it |
 
 Storage is one private bucket, `photos`, with paths `{chat_id}/{message_id}/{full|thumb|blur}.jpg`. Only chat members can upload or read, checked from the first folder name. Only the sender can delete a message's files.
 
@@ -368,9 +371,10 @@ The Scriptable details here (separate tap areas, refresh, dark mode) come from g
 
 ## 9. Notifications (P1)
 
-1. A database webhook on new messages calls a `notify` Edge Function.
-2. The function sends web push to the other members.
-3. The text is "New moment from @username", with no photo or caption.
+1. Right after a message is saved, the sender's app calls the `notify` Edge Function with the message id. JWT checking stays on, and the function only acts if the caller sent that message in the last 10 minutes. This replaces a database webhook, so no secret has to live in the database; the trade-off is that a message saved just as the app closes sends no notification.
+2. The function sends web push to every other member's browsers. Push is encrypted (RFC 8291) and signed with VAPID (RFC 8292) using Web Crypto only, in `supabase/functions/notify/webpush.ts`.
+3. The text is "New moment from @username" (or "New message"), with no photo or caption. One notification per chat replaces the last. Tapping opens `/view` for that chat.
+4. Subscriptions live in `push_subscriptions`, one row per browser. Signing out removes this browser's row; a shared browser moves to whoever signed in last; a subscription the push service rejects is deleted.
 
 On iPhone, web push works only after the site is added to the Home Screen and permission is granted from a button tap. Because of the separate login noted above, that saved web app needs its own sign-in. The native app later uses Apple push.
 
@@ -468,7 +472,7 @@ The data model and feed stay the same, so only the widget, push and capture entr
 
 - Gallery upload is P2. Locket users complain about its absence, so consider moving it up.
 - In a group, does the widget show the latest photo from anyone? Assumed yes.
-- Leaving a group and removing members are decided when building groups (Implementation 7c).
+- Groups (decided in Phase 7): anyone can leave; nobody can remove someone else. Revisit if groups grow past close friends.
 - Failed sends are not kept after the app closes. Revisit if it happens during a week of real use.
 - The product name is "Moment"; the PRD file says "Moments". This document uses "Moment".
 - Four screens have no Stitch design yet: username, search and requests, photo viewer, and settings. Generating them in Stitch before their phase keeps the look consistent.

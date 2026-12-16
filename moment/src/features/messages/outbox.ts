@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { AppState, Platform } from 'react-native';
 
 import { chatsKeys } from '@/features/chats/api';
+import { notifyNewMessage } from '@/features/notifications/push';
 import { PHOTO_BUCKET } from '@/features/photos/signed-urls';
 import { isNetworkError } from '@/lib/errors';
 import type { ProcessedPhoto } from '@/lib/images';
@@ -324,6 +325,9 @@ async function run(id: string): Promise<void> {
       await cleanUpCancelled(current);
       return;
     }
+
+    // Tell everyone else in the chat (web push, Phase 7a). Never blocks the send.
+    notifyNewMessage(saved.id);
 
     if (queryClient) {
       upsertMessageInCache(queryClient, saved);

@@ -111,22 +111,31 @@ function Header({ requestCount }: { requestCount: number }) {
       >
         Chats
       </Text>
-      {/* Stitch's "+" (Create a group) waits for groups in Phase 7. */}
-      <View>
+      <View className="flex-row items-center gap-sm">
+        {/* Stitch's "+": a close-friends group (Implementation 7c). */}
         <Button
           variant="icon"
-          icon="person-add-alt"
-          iconSize={22}
-          accessibilityLabel={
-            requestCount > 0 ? `Find people, ${requestCount} new requests` : 'Find people'
-          }
-          onPress={() => router.push('/search')}
+          icon="add"
+          iconSize={24}
+          accessibilityLabel="Create a group"
+          onPress={() => router.push('/new-group' as Href)}
         />
-        {requestCount > 0 ? (
-          <View className="absolute right-0 top-0" pointerEvents="none">
-            <Badge variant="dot" />
-          </View>
-        ) : null}
+        <View>
+          <Button
+            variant="icon"
+            icon="person-add-alt"
+            iconSize={22}
+            accessibilityLabel={
+              requestCount > 0 ? `Find people, ${requestCount} new requests` : 'Find people'
+            }
+            onPress={() => router.push('/search')}
+          />
+          {requestCount > 0 ? (
+            <View className="absolute right-0 top-0" pointerEvents="none">
+              <Badge variant="dot" />
+            </View>
+          ) : null}
+        </View>
       </View>
     </View>
   );

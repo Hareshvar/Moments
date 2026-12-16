@@ -517,14 +517,14 @@ Following Architecture 9:
 1. Create VAPID keys; store the private key as an Edge Function secret.
 2. Add a service worker in `public/` that shows the push.
 3. Settings → Notifications: a button that asks permission, saves the subscription in `push_subscriptions`, and explains that the app must be added to the Home Screen first.
-4. Edge Function `notify`, called by a database webhook on new messages, sends "New moment from @username" to the other members, never the photo or caption.
+4. Edge Function `notify`, called by the sender's app right after a message is saved (see Architecture 9 for why not a webhook), sends "New moment from @username" to the other members, never the photo or caption.
 5. Tapping the notification opens `/view`.
 
 Check: with the web app on the Home Screen, a new photo shows a notification within seconds.
 
 ### 7b. Side-by-side reply layout
 
-1. Unlock the reply layout setting.
+1. Unlock the reply layout setting, per chat, in the chat's settings sheet.
 2. Chat: when the setting is "side by side", a reply and its original show as one "moment pair", as in `chat_riya`.
 3. Viewer: shows the pair together.
 4. Privacy still applies to each photo on its own.

@@ -473,6 +473,113 @@ select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
 select public.revoke_widget_token();
 select pg_temp.expect(not public.has_widget_token(), 'TOK-04 reset widget revokes the token');
 
+-- Groups (Phase 7c) ----------------------------------------------------------------
+-- B is connected to A and C, so B can make a group of the three.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+
+do $$ begin
+  perform public.create_group('Roomies', array['00000000-0000-4000-8000-00000000000a']::uuid[]);
+  raise exception 'FAILED: a group of two was created';
+exception when check_violation then raise notice 'ok: GRP-01 a group needs 3 people';
+end $$;
+
+do $$ begin
+  perform public.create_group('   ', array['00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000c']::uuid[]);
+  raise exception 'FAILED: a group with no name was created';
+exception when check_violation then raise notice 'ok: GRP-02 a group needs a name';
+end $$;
+
+do $$ begin
+  perform public.create_group('Strangers', array['00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000d']::uuid[]);
+  raise exception 'FAILED: added someone who is not a connection';
+exception when insufficient_privilege then raise notice 'ok: only your connections can be added';
+end $$;
+
+select set_config('test.group', public.create_group(' Roomies ',
+  array['00000000-0000-4000-8000-00000000000a', '00000000-0000-4000-8000-00000000000c',
+        '00000000-0000-4000-8000-00000000000b']::uuid[])::text, true);
+select pg_temp.expect(
+  (select name from public.chats where id = current_setting('test.group')::uuid) = 'Roomies',
+  'B made the group; the name is trimmed');
+select pg_temp.expect(
+  (select count(*) from public.chat_members where chat_id = current_setting('test.group')::uuid) = 3,
+  'three members, B counted once');
+
+do $$ begin
+  insert into public.chats (type, name) values ('group', 'sneaky');
+  raise exception 'FAILED: made a group without the function';
+exception when insufficient_privilege then raise notice 'ok: groups are only made through create_group';
+end $$;
+
+-- C sends a photo to the group.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000c');
+insert into public.messages (id, chat_id, sender_id, kind, photo_path, thumb_path, blur_path)
+values ('10000000-0000-4000-8000-000000000007', current_setting('test.group')::uuid,
+  '00000000-0000-4000-8000-00000000000c', 'photo',
+  current_setting('test.group') || '/10000000-0000-4000-8000-000000000007/full.jpg',
+  current_setting('test.group') || '/10000000-0000-4000-8000-000000000007/thumb.jpg',
+  current_setting('test.group') || '/10000000-0000-4000-8000-000000000007/blur.jpg');
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(
+  (select count(*) from public.messages where chat_id = current_setting('test.group')::uuid) = 1,
+  'A reads the group photo');
+select pg_temp.expect(public.unseen_count(current_setting('test.group')::uuid) = 1, 'GRP-04 A has it unseen');
+select pg_temp.expect(
+  (select count(*) from public.profiles where id = '00000000-0000-4000-8000-00000000000c') = 1,
+  'group members can see each other''s profile');
+
+-- E isn't in the group.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000e');
+select pg_temp.expect(
+  (select count(*) from public.messages where chat_id = current_setting('test.group')::uuid) = 0,
+  'a non-member reads nothing in the group');
+
+-- A leaves; B and C carry on.
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+update public.profiles set widget_chat_id = current_setting('test.group')::uuid
+where id = '00000000-0000-4000-8000-00000000000a';
+select public.leave_group(current_setting('test.group')::uuid);
+select pg_temp.expect(
+  (select count(*) from public.messages where chat_id = current_setting('test.group')::uuid) = 0,
+  'GRP-05 after leaving, A reads nothing in the group');
+select pg_temp.expect(
+  (select widget_chat_id from public.profiles where id = '00000000-0000-4000-8000-00000000000a')
+    is distinct from current_setting('test.group')::uuid,
+  'GRP-05 A''s widget moves off the group');
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.chat_members where chat_id = current_setting('test.group')::uuid) = 2,
+  'B and C are still in the group');
+
+do $$ begin
+  perform public.leave_group(current_setting('test.chat_ab')::uuid);
+  raise exception 'FAILED: left a direct chat';
+exception when no_data_found then raise notice 'ok: you can only leave groups';
+end $$;
+
+-- Push subscriptions (Phase 7a) ----------------------------------------------------
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select public.save_push_subscription('https://web.push.apple.com/zz-test-1', 'key', 'secret');
+select pg_temp.expect(
+  (select count(*) from public.push_subscriptions where endpoint = 'https://web.push.apple.com/zz-test-1') = 1,
+  'A saved a subscription');
+
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000b');
+select pg_temp.expect(
+  (select count(*) from public.push_subscriptions where endpoint = 'https://web.push.apple.com/zz-test-1') = 0,
+  'B cannot see A''s subscription');
+select public.delete_push_subscription('https://web.push.apple.com/zz-test-1');
+-- Same browser, now signed in as B: it moves to B.
+select public.save_push_subscription('https://web.push.apple.com/zz-test-1', 'key2', 'secret2');
+select pg_temp.expect(
+  (select count(*) from public.push_subscriptions where endpoint = 'https://web.push.apple.com/zz-test-1') = 1,
+  'a shared browser moves to whoever signed in last');
+select pg_temp.act_as('00000000-0000-4000-8000-00000000000a');
+select pg_temp.expect(
+  (select count(*) from public.push_subscriptions) = 0,
+  'A no longer gets that browser''s notifications');
+
 select 'all access checks passed' as result;
 
 rollback;

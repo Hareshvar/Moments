@@ -64,7 +64,9 @@
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "build:web": "expo export --platform web",
     "widget:build": "node scripts/build-widget-template.mjs",
-    "test:feed": "node --test supabase/functions/widget-feed/select.test.ts"
+    "test:feed": "node --test supabase/functions/widget-feed/select.test.ts",
+    "test:pairs": "node --test src/features/messages/pairs.test.ts",
+    "test:push": "node --test supabase/functions/notify/webpush.test.ts"
   },
   "private": true
 }

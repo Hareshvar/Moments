@@ -347,6 +347,39 @@ export type Database = {
           },
         ]
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       widget_tokens: {
         Row: {
           created_at: string
@@ -400,9 +433,17 @@ export type Database = {
           thumb_path: string
         }[]
       }
+      create_group: {
+        Args: { member_ids: string[]; name: string }
+        Returns: string
+      }
       create_invite: { Args: Record<PropertyKey, never>; Returns: string }
       create_widget_token: { Args: Record<PropertyKey, never>; Returns: string }
       delete_message: { Args: { message_id: string }; Returns: string[] }
+      delete_push_subscription: {
+        Args: { sub_endpoint: string }
+        Returns: undefined
+      }
       direct_key_for: { Args: { a: string; b: string }; Returns: string }
       ensure_direct_chat: { Args: { a: string; b: string }; Returns: string }
       find_user: {
@@ -431,6 +472,7 @@ export type Database = {
         }[]
       }
       is_member: { Args: { chat_id: string }; Returns: boolean }
+      leave_group: { Args: { chat_id: string }; Returns: undefined }
       mark_seen: { Args: { message_ids: string[] }; Returns: number }
       redeem_invite: { Args: { code: string }; Returns: string }
       respond_to_request: {
@@ -439,6 +481,10 @@ export type Database = {
       }
       revoke_widget_token: {
         Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      save_push_subscription: {
+        Args: { sub_auth: string; sub_endpoint: string; sub_p256dh: string }
         Returns: undefined
       }
       send_request: {

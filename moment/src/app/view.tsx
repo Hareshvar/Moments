@@ -29,6 +29,7 @@ import { pickDefaultChat, useChats, type ChatSummary } from '@/features/chats/ap
 import { personName } from '@/features/connections/api';
 import { localImageFor } from '@/features/messages/outbox';
 import { useChatRealtime } from '@/features/messages/realtime';
+import { useMessage, type Message } from '@/features/messages/api';
 import { ReplyChip } from '@/features/messages/ReplyChip';
 import { markSeen } from '@/features/messages/seen';
 import { useViewerSet, type ViewerPhoto } from '@/features/messages/viewer';
@@ -274,6 +275,15 @@ function PhotoViewer({
                 deleted={isDeleted(item)}
                 from={nameOf(item.senderId)}
                 onRevealed={() => reveal(item)}
+                pairWithId={chat.myReplyLayout === 'side_by_side' ? item.replyTo : null}
+                myId={myId}
+                topInset={insets.top + 64}
+                isPhotoCovered={isCovered}
+                nameOf={nameOf}
+                onOpenOriginal={(id) => {
+                  const target = photos.findIndex((p) => p.id === id);
+                  if (target >= 0) goTo(target);
+                }}
               />
             )}
           />
@@ -323,7 +333,8 @@ function PhotoViewer({
                 </View>
               </PressableScale>
             ) : null}
-            {current?.replyTo && !currentDeleted ? (
+            {/* Side by side shows the original above the photo instead. */}
+            {current?.replyTo && !currentDeleted && chat.myReplyLayout !== 'side_by_side' ? (
               <ReplyChip
                 replyTo={current.replyTo}
                 myId={myId}
@@ -434,6 +445,12 @@ function Slide({
   deleted,
   from,
   onRevealed,
+  pairWithId,
+  myId,
+  topInset,
+  isPhotoCovered,
+  nameOf,
+  onOpenOriginal,
 }: {
   photo: ViewerPhoto;
   width: number;
@@ -442,6 +459,13 @@ function Slide({
   deleted: boolean;
   from: string;
   onRevealed: () => void;
+  /** Side by side: the photo this one answers, shown above it as one moment (7b). */
+  pairWithId: string | null;
+  myId: string;
+  topInset: number;
+  isPhotoCovered: (p: ViewerPhoto) => boolean;
+  nameOf: (senderId: string) => string;
+  onOpenOriginal: (messageId: string) => void;
 }) {
   // The clear photo loads only once rubbing starts, never behind a thin cover (PRIV-01).
   const [rubbing, setRubbing] = useState(false);
@@ -450,6 +474,13 @@ function Slide({
   const clear = useSignedUrl(loadClear && !local ? photo.photoPath : null);
   const cover = useSignedUrl(covered && !deleted ? photo.blurPath : null);
   const source = loadClear ? (local ?? clear.url) : undefined;
+
+  // A deleted or missing original leaves the reply on its own (PAIR-01, PAIR-04).
+  const originalQuery = useMessage(deleted ? null : pairWithId, myId);
+  const original =
+    originalQuery.data && !originalQuery.data.deletedAt && originalQuery.data.kind === 'photo'
+      ? originalQuery.data
+      : null;
 
   if (deleted) {
     return (
@@ -462,36 +493,114 @@ function Slide({
     );
   }
 
+  const peekHeight = original ? Math.round(height * 0.3) : 0;
+  const top = original ? topInset : 0;
+  const photoHeight = height - top - peekHeight;
+
   return (
     <View style={{ width, height }}>
-      {source ? (
-        <Image
-          source={{ uri: source }}
-          contentFit="contain"
-          transition={200}
-          accessible={!covered}
-          accessibilityLabel={[
-            from === 'you' ? 'your photo' : `photo from ${from}`,
-            photo.body,
-            agoTime(photo.createdAt),
-          ]
-            .filter(Boolean)
-            .join(', ')}
-          style={{ width, height }}
-          onError={clear.refresh}
-        />
-      ) : null}
-      {covered ? (
-        <ScratchReveal
-          coverUri={cover.url}
+      {original ? (
+        <OriginalPeek
+          original={original}
           width={width}
-          height={height}
-          subtitle={`private moment · ${agoTime(photo.createdAt)}`}
-          accessibilityLabel={`Private moment from ${from}`}
-          onStart={() => setRubbing(true)}
-          onRevealed={onRevealed}
+          height={peekHeight}
+          top={top}
+          covered={isPhotoCovered(original)}
+          from={nameOf(original.senderId)}
+          onPress={() => onOpenOriginal(original.id)}
         />
       ) : null}
+      <View style={{ width, height: photoHeight }}>
+        {source ? (
+          <Image
+            source={{ uri: source }}
+            contentFit="contain"
+            transition={200}
+            accessible={!covered}
+            accessibilityLabel={[
+              from === 'you' ? 'your photo' : `photo from ${from}`,
+              photo.body,
+              agoTime(photo.createdAt),
+            ]
+              .filter(Boolean)
+              .join(', ')}
+            style={{ width, height: photoHeight }}
+            onError={clear.refresh}
+          />
+        ) : null}
+        {covered ? (
+          <ScratchReveal
+            coverUri={cover.url}
+            width={width}
+            height={photoHeight}
+            subtitle={`private moment · ${agoTime(photo.createdAt)}`}
+            accessibilityLabel={`Private moment from ${from}`}
+            onStart={() => setRubbing(true)}
+            onRevealed={onRevealed}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The photo a reply answers, above it in the side-by-side layout. Each photo keeps its
+ * own privacy: a covered original stays frosted here (PAIR-03); tap it to go to it.
+ */
+function OriginalPeek({
+  original,
+  width,
+  height,
+  top,
+  covered,
+  from,
+  onPress,
+}: {
+  original: Message;
+  width: number;
+  height: number;
+  top: number;
+  covered: boolean;
+  from: string;
+  onPress: () => void;
+}) {
+  const clear = useSignedUrl(covered ? null : original.photoPath);
+  const blur = useSignedUrl(covered ? original.blurPath : null);
+  const uri = covered ? blur.url : clear.url;
+  const cardWidth = Math.round(width * 0.62);
+
+  return (
+    <View
+      style={{ width, height: height + top, paddingTop: top }}
+      className="items-center justify-end pb-sm"
+    >
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={
+          covered
+            ? `Replying to a private moment from ${from}. Show it`
+            : `Replying to ${from === 'you' ? 'your photo' : `a photo from ${from}`}. Show it`
+        }
+        className="flex-1 overflow-hidden rounded-photo bg-dark-surface-container"
+        style={{ width: cardWidth }}
+      >
+        {uri ? (
+          <Image source={{ uri }} contentFit="cover" accessible={false} style={{ flex: 1 }} />
+        ) : null}
+        {covered ? (
+          <View className="absolute inset-0 items-center justify-center gap-xs bg-dark-surface/80">
+            <Icon name="lock" size={18} color={dark.onSurface} />
+            <Text variant="label-sm" tone="none" className="text-dark-on-surface">
+              scratch it first
+            </Text>
+          </View>
+        ) : null}
+        <View className="absolute left-sm top-sm">
+          <GlassPill scheme="dark" label={`replying to · ${from}`} />
+        </View>
+      </Pressable>
     </View>
   );
 }

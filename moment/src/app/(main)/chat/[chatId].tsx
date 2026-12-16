@@ -14,9 +14,10 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar, Button, Glass, Icon, PressableScale, StateView, Text } from '@/components/ui';
+import { Button, Glass, Icon, PressableScale, StateView, Text } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { chatTitle, useChat, type ChatSummary } from '@/features/chats/api';
+import { ChatAvatar } from '@/features/chats/ChatRow';
 import { ChatSettingsSheet } from '@/features/chats/ChatSettingsSheet';
 import { personName } from '@/features/connections/api';
 import {
@@ -36,6 +37,8 @@ import {
   useOutbox,
   type OutboxItem,
 } from '@/features/messages/outbox';
+import { MomentPair } from '@/features/messages/MomentPair';
+import { pairReplies } from '@/features/messages/pairs';
 import { PhotoCard } from '@/features/messages/PhotoCard';
 import { useChatRealtime } from '@/features/messages/realtime';
 import { ReplyChip } from '@/features/messages/ReplyChip';
@@ -52,6 +55,8 @@ const BOTTOM_SLOP = 48;
 
 type Item =
   | { type: 'message'; key: string; message: Message }
+  /** Side-by-side layout: a reply next to the photo it answers (Implementation 7b). */
+  | { type: 'pair'; key: string; original: Message; reply: Message }
   | { type: 'pending'; key: string; pending: OutboxItem };
 
 /** Chat screen, Stitch `chat_riya`: photos and texts in one timeline, newest at the bottom. */
@@ -146,10 +151,10 @@ function Header({ chat, onBack }: { chat: ChatSummary | null; onBack: () => void
             onPress={() => setSettingsOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={`${title}${chat.myPrivacy ? ', privacy mode on' : ''}`}
-            accessibilityHint="Opens privacy mode and widget settings for this chat"
+            accessibilityHint="Opens privacy, replies and widget settings for this chat"
             className="min-h-[44px] flex-1 flex-row items-center gap-sm"
           >
-            <Avatar name={title} size={40} />
+            <ChatAvatar chat={chat} size={40} />
             <View className="min-w-0 flex-1">
               <View className="flex-row items-center gap-xs">
                 <Text
@@ -165,7 +170,11 @@ function Header({ chat, onBack }: { chat: ChatSummary | null; onBack: () => void
                   <Icon name="lock" size={14} color={palette.onSurfaceMuted} />
                 ) : null}
               </View>
-              {active ? (
+              {chat.type === 'group' ? (
+                <Text variant="label-sm" tone="muted" numberOfLines={1}>
+                  {chat.others.length + 1} people
+                </Text>
+              ) : active ? (
                 <Text variant="label-sm" tone="muted" numberOfLines={1}>
                   {active}
                 </Text>
@@ -254,11 +263,17 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
       .filter((p) => !saved.has(p.id))
       .sort((a, b) => (a.queuedAt < b.queuedAt ? 1 : -1))
       .map<Item>((p) => ({ type: 'pending', key: p.id, pending: p }));
-    return [
-      ...pending,
-      ...visibleServer.map<Item>((m) => ({ type: 'message', key: m.id, message: m })),
-    ];
-  }, [server, visibleServer, outbox]);
+    // Side by side: each pair sits where its reply is (Implementation 7b, PAIR-01–04).
+    const timeline =
+      chat.myReplyLayout === 'side_by_side'
+        ? pairReplies(visibleServer).map<Item>((e) =>
+            e.kind === 'pair'
+              ? { type: 'pair', key: e.reply.id, original: e.original, reply: e.reply }
+              : { type: 'message', key: e.message.id, message: e.message },
+          )
+        : visibleServer.map<Item>((m) => ({ type: 'message', key: m.id, message: m }));
+    return [...pending, ...timeline];
+  }, [server, visibleServer, outbox, chat.myReplyLayout]);
 
   // --- Actions ---------------------------------------------------------------
 
@@ -280,16 +295,19 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
   const [onViewableItemsChanged] = useState(
     () =>
       ({ viewableItems }: { viewableItems: ListViewToken[] }) => {
+        const clearUnseen = (m: Message) =>
+          m.kind === 'photo' &&
+          m.senderId !== myId &&
+          !m.seenByMe &&
+          !m.deletedAt &&
+          !isCoveredRef.current(m);
         const ids = viewableItems.flatMap(({ item }) => {
           const it = item as Item | undefined;
-          return it?.type === 'message' &&
-            it.message.kind === 'photo' &&
-            it.message.senderId !== myId &&
-            !it.message.seenByMe &&
-            !it.message.deletedAt &&
-            !isCoveredRef.current(it.message)
-            ? [it.message.id]
-            : [];
+          if (it?.type === 'message') return clearUnseen(it.message) ? [it.message.id] : [];
+          if (it?.type === 'pair') {
+            return [it.original, it.reply].filter(clearUnseen).map((m) => m.id);
+          }
+          return [];
         });
         if (ids.length > 0) markSeen(chat.id, ids);
       },
@@ -307,7 +325,10 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
   const seekTarget = (list: Item[]) => {
     const target = scrollTarget.current;
     if (!target) return;
-    const index = list.findIndex((it) => it.key === target);
+    // An original inside a moment pair is found by the pair.
+    const index = list.findIndex(
+      (it) => it.key === target || (it.type === 'pair' && it.original.id === target),
+    );
     if (index >= 0) {
       scrollTarget.current = null;
       listRef.current?.scrollToIndex({ index, viewPosition: 0.5, animated: true });
@@ -409,6 +430,26 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
       );
     }
 
+    if (item.type === 'pair') {
+      const { original, reply } = item;
+      return (
+        <Arrival animate={arrived.has(reply.id)}>
+          {chat.type === 'group' && reply.senderId !== myId ? (
+            <SenderName name={nameOf(reply.senderId)} />
+          ) : null}
+          <MomentPair
+            original={original}
+            reply={reply}
+            myId={myId}
+            isCovered={isCovered}
+            nameOf={(id) => (id === myId ? 'you' : nameOf(id))}
+            onOpen={openViewer}
+            onLongPress={(msg) => void confirmDelete(msg)}
+          />
+        </Arrival>
+      );
+    }
+
     const m = item.message;
     const mine = m.senderId === myId;
     const time = agoTime(m.createdAt);
@@ -460,7 +501,14 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
         />
       );
     }
-    return <Arrival animate={arrived.has(m.id)}>{content}</Arrival>;
+    return (
+      <Arrival animate={arrived.has(m.id)}>
+        {chat.type === 'group' && !mine && !m.deletedAt ? (
+          <SenderName name={nameOf(m.senderId)} />
+        ) : null}
+        {content}
+      </Arrival>
+    );
   };
 
   let list;
@@ -571,5 +619,14 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
         <Composer onSendText={sendText} onOpenCamera={openCamera} bottomInset={insets.bottom} />
       </View>
     </View>
+  );
+}
+
+/** Who sent it, over other people's messages in a group. */
+function SenderName({ name }: { name: string }) {
+  return (
+    <Text variant="label-sm" tone="muted" numberOfLines={1} className="mb-xs px-sm">
+      {name}
+    </Text>
   );
 }

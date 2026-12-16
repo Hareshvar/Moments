@@ -124,7 +124,7 @@ function pendingLabel(p: PendingState): string {
 }
 
 /** Loads the signed address, fetches a new one once if it fails (CHAT-09), then offers a retry (CHAT-10). */
-function PhotoImage({ path, localUri }: { path: string | null; localUri: string | null }) {
+export function PhotoImage({ path, localUri }: { path: string | null; localUri: string | null }) {
   const palette = usePalette();
   const [localFailed, setLocalFailed] = useState(false);
   const [failures, setFailures] = useState(0);
