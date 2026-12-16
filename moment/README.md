@@ -25,6 +25,28 @@ Access rules (Edge_Case SEC-01 and the CONN cases). Runs as made-up users in one
 npx supabase db query --remote --yes -f supabase/tests/access.sql
 ```
 
+Widget feed selection and privacy (Implementation 5.2):
+
+```bash
+npm run test:feed
+```
+
+Send speed after a week of use, median camera-open to saved (Implementation 6.2, target under 8 s):
+
+```bash
+npx supabase db query --remote -f supabase/queries/send-speed.sql
+```
+
+## Widget and icons
+
+```bash
+npm run widget:build                 # after editing widget/moment-widget.js
+npx supabase functions deploy widget-feed --no-verify-jwt --use-api
+python scripts/make-icons.py         # redraws the app and web icons (needs Pillow)
+```
+
+Setup steps for the widget are in `docs/widget-setup.md`.
+
 ## Layout
 
 | Path | Holds |

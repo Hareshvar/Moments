@@ -24,6 +24,8 @@ type AuthContextValue = {
   profile: Profile | null;
   /** Retries loading the profile after an error. */
   retry: () => void;
+  /** Why the profile didn't load, when `status` is `error`. */
+  error: unknown;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -79,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       profile: profileQuery.data ?? null,
       retry: () => void profileQuery.refetch(),
+      error: profileQuery.error,
     };
   }, [sessionLoaded, session, profileQuery]);
 

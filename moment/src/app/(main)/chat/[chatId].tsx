@@ -42,7 +42,7 @@ import { ReplyChip } from '@/features/messages/ReplyChip';
 import { markSeen } from '@/features/messages/seen';
 import { DeletedNote, TextBubble } from '@/features/messages/TextBubble';
 import { confirmAsync, notify } from '@/lib/confirm';
-import { isNetworkError } from '@/lib/errors';
+import { isNetworkError, loadErrorState } from '@/lib/errors';
 import { activeLabel, agoTime } from '@/lib/time';
 import { maxContentWidth } from '@/theme/tokens';
 import { usePalette } from '@/theme/use-scheme';
@@ -70,7 +70,7 @@ export default function Chat() {
   } else if (chat.isError && !chat.data) {
     body = (
       <StateView
-        kind={isNetworkError(chat.error) ? 'offline' : 'error'}
+        {...loadErrorState(chat.error)}
         action={{ label: 'Try again', onPress: () => chat.refetch() }}
       />
     );
@@ -469,7 +469,7 @@ function Timeline({ chat, myId }: { chat: ChatSummary; myId: string }) {
   } else if (messages.isError && !messages.data) {
     list = (
       <StateView
-        kind={isNetworkError(messages.error) ? 'offline' : 'error'}
+        {...loadErrorState(messages.error)}
         action={{ label: 'Try again', onPress: () => messages.refetch() }}
       />
     );

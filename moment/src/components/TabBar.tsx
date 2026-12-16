@@ -56,7 +56,8 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         className="min-h-[44px] min-w-[64px] items-center justify-center gap-xs"
       >
         <Icon name={focused ? info.activeIcon : info.icon} size={24} color={color} />
-        <Text variant="label-sm" tone={focused ? 'primary' : 'muted'}>
+        {/* The bar has to fit at every text size (A11Y-01). */}
+        <Text variant="label-sm" tone={focused ? 'primary' : 'muted'} maxFontSizeMultiplier={1.2}>
           {info.label}
         </Text>
       </Pressable>

@@ -61,6 +61,7 @@ export function Input({
       ) : null}
       <TextInput
         ref={ref}
+        maxFontSizeMultiplier={1.8}
         accessibilityLabel={label}
         placeholderTextColor={palette.onSurfaceMuted}
         selectionColor={palette.primary}

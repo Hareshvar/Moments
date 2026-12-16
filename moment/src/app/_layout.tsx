@@ -1,6 +1,6 @@
 import '../../global.css';
 
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -9,13 +9,17 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import '@/lib/query-focus';
+import '@/lib/online';
+import '@/lib/stale-build';
 
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { AppFrame } from '@/components/ui';
 import { AuthErrorOverlay, useAuthGate } from '@/features/auth/AuthGate';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { usePresence } from '@/features/auth/presence';
 import { bindOutbox } from '@/features/messages/outbox';
 import { bindSeen } from '@/features/messages/seen';
+import { createQueryClient, persistOptions } from '@/lib/query-cache';
 import { useMomentFonts } from '@/theme/fonts';
 import { colors } from '@/theme/tokens';
 import { useScheme } from '@/theme/use-scheme';
@@ -26,9 +30,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const { loaded, error } = useMomentFonts();
   const [queryClient] = useState(() => {
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: 1, staleTime: 30_000 } },
-    });
+    const client = createQueryClient();
     bindOutbox(client);
     bindSeen(client);
     return client;
@@ -40,14 +42,15 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        {/* Restores saved chats first, so the app opens with them even offline (NET-01). */}
+        <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
           <AuthProvider>
             <StatusBar style="auto" />
             <AppFrame>
               <RootNavigator />
             </AppFrame>
           </AuthProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
@@ -74,6 +77,7 @@ function RootNavigator() {
         }}
       />
       <AuthErrorOverlay />
+      <OfflineBanner />
     </>
   );
 }

@@ -33,7 +33,7 @@ import { ReplyChip } from '@/features/messages/ReplyChip';
 import { markSeen } from '@/features/messages/seen';
 import { useViewerSet, type ViewerPhoto } from '@/features/messages/viewer';
 import { useSignedUrl } from '@/features/photos/signed-urls';
-import { isNetworkError } from '@/lib/errors';
+import { loadErrorState } from '@/lib/errors';
 import { agoTime, shortTime } from '@/lib/time';
 import { brandGradient, colors, maxContentWidth } from '@/theme/tokens';
 
@@ -66,9 +66,7 @@ export default function Viewer() {
   if (chats.isError && !chats.data) {
     return (
       <ViewerNotice
-        kind="offline"
-        title="can't reach Moment"
-        message="check your connection, then try again"
+        {...loadErrorState(chats.error)}
         action={{ label: 'Try again', onPress: () => chats.refetch() }}
       />
     );
@@ -219,7 +217,7 @@ function PhotoViewer({
   if (set.isError) {
     return (
       <ViewerNotice
-        kind={isNetworkError(set.error) ? 'offline' : 'error'}
+        {...loadErrorState(set.error)}
         action={{ label: 'Try again', onPress: () => set.refetch() }}
       />
     );

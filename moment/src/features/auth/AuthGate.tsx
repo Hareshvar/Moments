@@ -4,6 +4,8 @@ import { View } from 'react-native';
 
 import { Button, Screen, StateView } from '@/components/ui';
 
+import { loadErrorState } from '@/lib/errors';
+
 import { signOut } from './api';
 import { useAuth } from './AuthProvider';
 import { rememberPath, takePendingPath } from './pending-path';
@@ -65,17 +67,12 @@ export function useAuthGate(): void {
 
 /** Shown over everything when you're signed in but your profile can't be loaded. */
 export function AuthErrorOverlay() {
-  const { status, retry } = useAuth();
+  const { status, retry, error } = useAuth();
   if (status !== 'error') return null;
   return (
     <View className="absolute inset-0">
       <Screen>
-        <StateView
-          kind="offline"
-          title="can't reach Moment"
-          message="check your connection, then try again"
-          action={{ label: 'Try again', onPress: retry }}
-        />
+        <StateView {...loadErrorState(error)} action={{ label: 'Try again', onPress: retry }} />
         <View className="pb-2xl">
           <Button variant="text" label="Sign out" onPress={() => signOut().catch(() => {})} />
         </View>

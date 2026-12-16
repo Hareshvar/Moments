@@ -37,6 +37,7 @@ import { ReplyChip } from '@/features/messages/ReplyChip';
 import { RecipientSheet } from '@/features/photos/RecipientSheet';
 import { takePhotoWithSystemCamera } from '@/features/photos/system-camera';
 import { confirmAsync } from '@/lib/confirm';
+import { loadErrorState } from '@/lib/errors';
 import { processPhoto, type ProcessedPhoto } from '@/lib/images';
 import {
   CAPTION_COUNT_FROM,
@@ -93,18 +94,16 @@ export default function Camera() {
   );
 
   let content: ReactNode;
-  if (chats.isPending) {
-    content = <CameraNotice kind="loading" />;
-  } else if (chats.isError && !chats.data) {
+  // The camera starts straight away; who it sends to is worked out while you frame the
+  // shot, so tapping the widget gets to the shutter as fast as possible (Implementation 6.2).
+  if (chats.isError && !chats.data) {
     content = (
       <CameraNotice
-        kind="offline"
-        title="can't reach Moment"
-        message="check your connection, then try again"
+        {...loadErrorState(chats.error)}
         action={{ label: 'Try again', onPress: () => chats.refetch() }}
       />
     );
-  } else if (!target) {
+  } else if (!chats.isPending && !target) {
     // No connections yet (CAM-14).
     content = (
       <CameraNotice
@@ -119,7 +118,7 @@ export default function Camera() {
     content = (
       <CameraFlow
         chats={chats.data ?? []}
-        initialChatId={target.id}
+        initialChatId={target?.id ?? null}
         replyTo={params.replyTo ?? null}
         openedAt={openedAt}
         permission={permission}
@@ -144,8 +143,10 @@ function close() {
 // ---------------------------------------------------------------------------
 
 type FlowProps = {
+  /** Empty while the chats list is still loading. */
   chats: ChatSummary[];
-  initialChatId: string;
+  /** The default recipient, or null until the chats have loaded. */
+  initialChatId: string | null;
   replyTo: string | null;
   openedAt: number;
   permission: ReturnType<typeof useCameraPermissions>[0];
@@ -164,7 +165,8 @@ function CameraFlow({
   const insets = useSafeAreaInsets();
   const cameraRef = useRef<CameraView>(null);
 
-  const [chatId, setChatId] = useState(initialChatId);
+  /** Set when you pick someone else in the recipient list. */
+  const [chosenChatId, setChosenChatId] = useState<string | null>(null);
   const [facing, setFacing] = useState<CameraType>('back');
   const [flash, setFlash] = useState<'off' | 'on'>('off');
   const [ready, setReady] = useState(false);
@@ -178,10 +180,12 @@ function CameraFlow({
   const [picking, setPicking] = useState(false);
   const [appActive, setAppActive] = useState(AppState.currentState === 'active');
 
-  const chat = chats.find((c) => c.id === chatId) ?? chats[0];
+  const chat: ChatSummary | undefined =
+    chats.find((c) => c.id === (chosenChatId ?? initialChatId)) ?? chats[0];
   const isWeb = Platform.OS === 'web';
   // A reply belongs to the chat it was started in; sending elsewhere makes it a normal photo.
-  const activeReplyTo = replyTo && chat?.id === initialChatId ? replyTo : null;
+  const activeReplyTo =
+    replyTo && (chosenChatId === null || chosenChatId === initialChatId) ? replyTo : null;
 
   // Pause the camera while the app is in the background; a taken photo and its caption stay (CAM-18).
   useEffect(() => {
@@ -440,8 +444,9 @@ function CameraFlow({
             <View className="gap-xl px-page-margin" style={{ paddingBottom: insets.bottom + 32 }}>
               <CaptionField value={caption} onChange={setCaption} />
               <View className="flex-row items-center justify-between gap-md">
-                <RecipientChip chats={chats} chat={chat} onChange={setChatId} />
-                <SendPill onPress={() => void send()} busy={sending} done={sent} />
+                <RecipientChip chats={chats} chat={chat} onChange={setChosenChatId} />
+                {/* Waits for the chats list if it's still loading. */}
+                <SendPill onPress={() => void send()} busy={sending || !chat} done={sent} />
               </View>
             </View>
           </KeyboardAvoidingView>
@@ -581,10 +586,23 @@ function RecipientChip({
   onChange,
 }: {
   chats: ChatSummary[];
-  chat: ChatSummary;
+  chat: ChatSummary | undefined;
   onChange: (chatId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  if (!chat) {
+    return (
+      <Glass
+        scheme="dark"
+        fillClassName="bg-dark-surface/75"
+        className="min-h-[44px] flex-row items-center rounded-pill px-lg py-sm"
+      >
+        <Text variant="headline" tone="none" className="text-dark-on-surface-muted">
+          loading...
+        </Text>
+      </Glass>
+    );
+  }
   const title = chatTitle(chat);
   const label = chat.type === 'direct' ? `to ${title} ♥` : `to ${title}`;
   const canChange = chats.length > 1;

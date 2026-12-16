@@ -5,7 +5,7 @@ import { Platform, View } from 'react-native';
 import { Avatar, Button, Card, Screen, StateView, Text } from '@/components/ui';
 import { personName, useInvitePreview, useRedeemInvite } from '@/features/connections/api';
 import { ShareInviteButton } from '@/features/connections/ShareInviteButton';
-import { databaseErrorCode, isNetworkError } from '@/lib/errors';
+import { databaseErrorCode, isNetworkError, loadErrorState } from '@/lib/errors';
 
 /** The Moment widget needs an iPhone; the web app works anywhere (CONN-15). */
 function isOffIPhoneWeb(): boolean {
@@ -54,7 +54,7 @@ export default function Invite() {
   } else if (preview.isError) {
     body = (
       <StateView
-        kind={isNetworkError(preview.error) ? 'offline' : 'error'}
+        {...loadErrorState(preview.error)}
         action={{ label: 'Try again', onPress: () => preview.refetch() }}
       />
     );

@@ -7,7 +7,7 @@ import { StateView } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useIncomingRequests } from '@/features/connections/api';
 import { RequestRow } from '@/features/connections/RequestRow';
-import { isNetworkError } from '@/lib/errors';
+import { loadErrorState } from '@/lib/errors';
 import { maxContentWidth } from '@/theme/tokens';
 
 /** Incoming connection requests: the Requests section of `Moment_Design.md` 5.3, on its own. */
@@ -22,7 +22,7 @@ export default function Requests() {
   } else if (requests.isError && !requests.data) {
     body = (
       <StateView
-        kind={isNetworkError(requests.error) ? 'offline' : 'error'}
+        {...loadErrorState(requests.error)}
         action={{ label: 'Try again', onPress: () => requests.refetch() }}
       />
     );

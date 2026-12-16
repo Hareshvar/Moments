@@ -460,13 +460,15 @@ Go through every screen and fill in this table. Each cell must be designed, not 
 
 | Screen | Loading | Empty | Error | Offline |
 | --- | --- | --- | --- | --- |
-| Sign in, code, username | | n/a | | |
-| Chats list | | | | |
-| Search and requests | | | | |
-| Chat | | | | |
-| Camera | | n/a | | |
-| Viewer | | | | |
-| Settings | | n/a | | |
+| Sign in, code, username | Spinner in the button; live "checking…" for usernames | n/a | Wrong or expired code, too many tries, name taken: a clear line under the field | "you're offline" under the field; the button stays to retry |
+| Chats list | Spinner | "no chats yet, find your person" with a search button | "something went wrong", or "Moment is waking up" when Supabase is paused, with Try again | Saved chats show under the offline banner; with none saved, "can't reach Moment" |
+| Search and requests | "searching…"; spinner for requests | "search a username to connect"; "no requests right now" | Inline message with retry | Inline "you're offline" |
+| Chat | Spinner; older pages show a spinner at the top | "no moments yet, send the first one" with the camera | Error, or "waking up", with Try again | Saved messages under the banner; sends wait as "waiting for connection" and go when back; delete says "can't delete while offline" |
+| Camera | The camera opens at once; the recipient chip says "loading…" until the chats arrive | n/a ("connect with your person first" when there are no chats) | Permission refused, camera didn't start, photo unusable: a friendly screen or notice | Uses saved chats; the photo waits in the chat until back online |
+| Viewer | Spinner | "nothing new yet... go make one"; "connect with your person first" | Error, or "waking up", with Try again | "can't reach Moment" with Try again |
+| Settings | Rows show "loading..." | n/a ("connect with someone to use the widget") | Footnote under the section: "couldn't save that. try again" | Footnote: "you're offline. try again in a moment" |
+
+All of these are in place as of Phase 6. The offline banner and "waking up" cover every screen.
 
 ### 6.2 Speed
 

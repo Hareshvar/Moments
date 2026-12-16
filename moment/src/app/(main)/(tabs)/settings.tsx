@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { ScrollView, Switch, View } from 'react-native';
+import { Linking, ScrollView, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionRow, Row, Section } from '@/components/SettingsList';
+import { ActionRow, Divider, Row, Section } from '@/components/SettingsList';
 import { useTabBarClearance } from '@/components/TabBar';
 import { Avatar, Button, Icon, Text } from '@/components/ui';
 import { setHideFromSearch, signOut } from '@/features/auth/api';
@@ -105,13 +105,37 @@ export default function Settings() {
           </View>
         </Section>
 
-        <Section title="Account">
+        <Section
+          title="Account"
+          // Deleting isn't built in P0 (AUTH-17).
+          footer={
+            SUPPORT_EMAIL
+              ? 'to delete your account, email us from the address you sign in with'
+              : 'to delete your account, email the Moment team from the address you sign in with'
+          }
+        >
           <ActionRow
             label="Sign out"
             tone="error"
             icon="logout"
             onPress={() => void confirmSignOut()}
           />
+          {SUPPORT_EMAIL ? (
+            <>
+              <Divider />
+              <ActionRow
+                label="Email us to delete your account"
+                icon="mail-outline"
+                onPress={() =>
+                  void Linking.openURL(
+                    `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
+                      `Delete my Moment account (@${profile.username})`,
+                    )}`,
+                  )
+                }
+              />
+            </>
+          ) : null}
         </Section>
 
         {devKitEnabled ? (
@@ -121,6 +145,9 @@ export default function Settings() {
     </ScrollView>
   );
 }
+
+/** Optional address for account deletion requests (`EXPO_PUBLIC_SUPPORT_EMAIL`). */
+const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim() || null;
 
 /** Asks first if a moment is still on its way, because signing out drops it (AUTH-15). */
 async function confirmSignOut(): Promise<void> {

@@ -1,4 +1,5 @@
 import { Modal, Pressable, Switch, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionRow, Divider, Row, Section } from '@/components/SettingsList';
@@ -24,6 +25,7 @@ type Props = {
  */
 export function ChatSettingsSheet({ chat, visible, onClose }: Props) {
   const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
   const palette = usePalette();
   const { session, profile } = useAuth();
   const privacy = useSetChatPrivacy(session?.user.id);
@@ -39,7 +41,13 @@ export function ChatSettingsSheet({ chat, visible, onClose }: Props) {
     : null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      // Reduce Motion: the sheet fades in instead of sliding (A11Y-06).
+      animationType={reduceMotion ? 'fade' : 'slide'}
+      onRequestClose={onClose}
+    >
       <Pressable
         className="flex-1 bg-black/40"
         onPress={onClose}

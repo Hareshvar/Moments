@@ -43,6 +43,21 @@ const toneClass: Record<TextTone, string> = {
   none: '',
 };
 
+/**
+ * How far each style may grow with the iPhone's text size setting (A11Y-01). Reading
+ * text grows the most; titles and labels over photos grow less, so they still fit.
+ */
+const MAX_SCALE: Record<TextVariant, number> = {
+  'display-brand': 1.3,
+  'large-title': 1.4,
+  'title-2': 1.5,
+  headline: 1.8,
+  body: 2,
+  footnote: 2,
+  'caption-photo': 1.5,
+  'label-sm': 1.6,
+};
+
 /** Below Tailwind's `sm` breakpoint Stitch uses the smaller large title. */
 const LARGE_TITLE_BREAKPOINT = 640;
 
@@ -80,6 +95,7 @@ export function Text({
 
   return (
     <RNText
+      maxFontSizeMultiplier={MAX_SCALE[variant]}
       className={[toneClass[tone], className].filter(Boolean).join(' ')}
       style={[
         {

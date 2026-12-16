@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { useChatPreviews, useChats, useUnseenCounts } from '@/features/chats/api';
 import { ChatRow } from '@/features/chats/ChatRow';
 import { personName, useIncomingRequests, type IncomingRequest } from '@/features/connections/api';
-import { isNetworkError } from '@/lib/errors';
+import { loadErrorState } from '@/lib/errors';
 import { maxContentWidth } from '@/theme/tokens';
 import { usePalette } from '@/theme/use-scheme';
 
@@ -36,15 +36,11 @@ export default function Chats() {
   if (chats.isPending) {
     body = <StateView kind="loading" />;
   } else if (chats.isError && !chats.data) {
-    body = isNetworkError(chats.error) ? (
+    body = (
       <StateView
-        kind="offline"
-        title="can't reach Moment"
-        message="check your connection, then try again"
+        {...loadErrorState(chats.error)}
         action={{ label: 'Try again', onPress: refresh }}
       />
-    ) : (
-      <StateView kind="error" action={{ label: 'Try again', onPress: refresh }} />
     );
   }
 

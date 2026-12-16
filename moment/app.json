@@ -8,7 +8,7 @@
     "scheme": "moment",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png"
     },
     "android": {
       "adaptiveIcon": {
@@ -25,7 +25,9 @@
       "favicon": "./assets/images/favicon.png",
       "name": "Moment",
       "shortName": "Moment",
-      "backgroundColor": "#FAF8F6"
+      "backgroundColor": "#FAF8F6",
+      "themeColor": "#FAF8F6",
+      "description": "share the moment you're in, with the people you love"
     },
     "plugins": [
       "expo-router",
@@ -34,7 +36,7 @@
         {
           "backgroundColor": "#FAF8F6",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
+          "imageWidth": 120,
           "dark": {
             "backgroundColor": "#0B0B0F"
           }
