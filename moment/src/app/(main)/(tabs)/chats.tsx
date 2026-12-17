@@ -59,8 +59,8 @@ export default function Chats() {
             renderItem={({ item }) => (
               <ChatRow
                 chat={item}
-                preview={previews.data?.get(item.id) ?? null}
-                unread={(unseen.data?.get(item.id) ?? 0) > 0}
+                preview={previews.data?.[item.id] ?? null}
+                unread={(unseen.data?.[item.id] ?? 0) > 0}
                 myId={userId}
                 onPress={() => router.push(`/chat/${item.id}` as Href)}
               />

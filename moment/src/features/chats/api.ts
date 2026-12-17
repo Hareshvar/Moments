@@ -118,24 +118,26 @@ export async function getChat(chatId: string, myId: string): Promise<ChatSummary
   return data ? toSummary(data as ChatRow, myId) : null;
 }
 
-/** The newest message in each of your chats, by chat id. */
-export async function listChatPreviews(): Promise<Map<string, ChatPreview>> {
+/**
+ * The newest message in each of your chats, by chat id. A plain object, not a Map, so
+ * it survives being saved for offline use (Phase 6 saves the cache as JSON).
+ */
+export async function listChatPreviews(): Promise<Record<string, ChatPreview>> {
   const { data, error } = await supabase.rpc('chat_previews');
   if (error) throw error;
-  return new Map(
-    data.map((row) => [
-      row.chat_id,
-      {
-        chatId: row.chat_id,
-        kind: row.kind === 'text' ? 'text' : 'photo',
-        text: row.deleted ? null : (row.body ?? null),
-        thumbPath: row.deleted ? null : (row.thumb_path ?? null),
-        senderId: row.sender_id,
-        deleted: row.deleted,
-        createdAt: row.created_at,
-      } satisfies ChatPreview,
-    ]),
-  );
+  const out: Record<string, ChatPreview> = {};
+  for (const row of data) {
+    out[row.chat_id] = {
+      chatId: row.chat_id,
+      kind: row.kind === 'text' ? 'text' : 'photo',
+      text: row.deleted ? null : (row.body ?? null),
+      thumbPath: row.deleted ? null : (row.thumb_path ?? null),
+      senderId: row.sender_id,
+      deleted: row.deleted,
+      createdAt: row.created_at,
+    };
+  }
+  return out;
 }
 
 export function useChatPreviews(myId: string | undefined) {
@@ -180,11 +182,11 @@ export function pickDefaultChat(
   );
 }
 
-/** Unseen photos from others, by chat id, for the unread dot. */
-export async function listUnseenCounts(): Promise<Map<string, number>> {
+/** Unseen photos from others, by chat id, for the unread dot. A plain object, as above. */
+export async function listUnseenCounts(): Promise<Record<string, number>> {
   const { data, error } = await supabase.rpc('unseen_counts');
   if (error) throw error;
-  return new Map(data.map((row) => [row.chat_id, row.unseen]));
+  return Object.fromEntries(data.map((row) => [row.chat_id, row.unseen]));
 }
 
 export function useUnseenCounts(myId: string | undefined) {

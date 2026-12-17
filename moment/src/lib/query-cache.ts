@@ -29,8 +29,9 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   // AsyncStorage uses the browser's storage on web.
   persister: createAsyncStoragePersister({ storage: AsyncStorage, key: 'moment-query-cache' }),
   maxAge: 7 * DAY,
-  // Bump when saved data changes shape, so an old copy is thrown away.
-  buster: 'phase6-1',
+  // Bump when saved data changes shape, so an old copy is thrown away. Saved data must
+  // be plain JSON: a Map or Set comes back as `{}` and breaks the screen that reads it.
+  buster: 'phase7-2',
   dehydrateOptions: {
     shouldDehydrateQuery: (query: Query) =>
       query.state.status === 'success' && SAVED_ROOTS.has(String(query.queryKey[0])),
